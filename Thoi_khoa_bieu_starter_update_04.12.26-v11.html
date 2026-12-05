@@ -1,0 +1,2266 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lớp Starter 2016 -2017</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Palette: Kem trắng (#FAF9F6), Be nhạt (#F3EFE6), Xanh bạc hà nhạt (#E3F2ED), Xanh navy dịu (#243B53) */
+    :root {
+      --cream: #FAF9F6;
+      --beige: #F3EFE6;
+      --mint: #E3F2ED;
+      --navy: #243B53;
+      --navy-soft: #486581;
+      --line: #DCE4EC;
+    }
+
+    body {
+      font-family: Arial, Verdana, sans-serif;
+      background-color: var(--cream);
+      color: var(--navy);
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    @keyframes starPop {
+      0% { transform: scale(0.75) translateY(4px); opacity: 0.3; }
+      55% { transform: scale(1.22) translateY(-4px); opacity: 1; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+
+    .star-pop {
+      animation: starPop 0.45s ease-out;
+    }
+
+    .completed-day-card {
+      border-color: #8FCBB6 !important;
+    }
+
+    .rainbow-over-target {
+      background: linear-gradient(90deg, #E11D48, #F97316, #EAB308, #16A34A, #2563EB, #9333EA);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      font-weight: 800;
+    }
+
+    /* Ẩn thanh cuộn ngang cho thanh tab mobile nhưng vẫn vuốt mượt */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Chống tự động phóng to màn hình trên iPhone/Safari khi chạm vào ô nhập liệu */
+    @media (max-width: 640px) {
+      input[type="text"],
+      input[type="date"],
+      select {
+        font-size: 16px !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+
+  <!-- Thanh đầu trang: Tên TKB, Sao tích lũy & 3 Mục chính độc lập -->
+  <header class="sticky top-0 z-30 border-b border-[#DCE4EC] bg-[#FAF9F6]/95 backdrop-blur-xs">
+    <div class="mx-auto flex max-w-5xl items-center justify-between gap-2 px-3 py-2.5 sm:px-6 sm:py-3">
+      <div class="min-w-0">
+        <p class="text-[10px] font-bold uppercase tracking-wider text-[#486581] sm:text-[11px]">
+          Lịch học &amp; Học liệu
+        </p>
+        <h1 class="truncate text-sm font-bold text-[#243B53] sm:text-xl">
+          Lớp Starter 2016 -2017
+        </h1>
+      </div>
+
+      <!-- Tổng sao & Gấu bông thưởng vượt chỉ tiêu -->
+      <div class="flex shrink-0 items-center gap-1.5 sm:gap-2">
+        <div class="flex items-center gap-1 rounded-full border border-[#C6E2D8] bg-[#E3F2ED] px-2.5 py-1 text-xs font-bold text-[#243B53] sm:gap-1.5 sm:px-3.5 sm:py-1.5">
+          <span id="starBadgeIcon" class="text-sm leading-none sm:text-base" aria-hidden="true">⭐</span>
+          <span class="hidden sm:inline">Sao:</span>
+          <span id="totalStarsCount" class="text-xs sm:text-sm">0</span>
+        </div>
+        <div
+          title="Quà đặc biệt khi học vượt số lượt quy định trong tuần ở chế độ Tự học"
+          class="flex items-center gap-1 rounded-full border border-[#E2DACB] bg-[#F3EFE6] px-2.5 py-1 text-xs font-bold text-[#243B53] sm:gap-1.5 sm:px-3.5 sm:py-1.5"
+        >
+          <span id="bearBadgeIcon" class="text-sm leading-none sm:text-base" aria-hidden="true">🧸</span>
+          <span class="hidden sm:inline">Gấu bông:</span>
+          <span id="totalBearsCount" class="text-xs sm:text-sm">0</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3 Mục chính độc lập: vuốt ngang 1 hàng gọn gàng trên điện thoại -->
+    <nav aria-label="Mục chính" class="border-t border-[#EAE4D7] bg-[#F3EFE6]/80">
+      <div class="no-scrollbar mx-auto flex max-w-5xl items-center gap-1.5 overflow-x-auto px-3 py-2 sm:flex-wrap sm:gap-2 sm:px-6 sm:py-2.5">
+        <button
+          id="nav-schedule"
+          type="button"
+          onclick="switchMainSection('schedule')"
+          class="main-nav-btn shrink-0 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-bold transition cursor-pointer sm:px-4 sm:text-sm"
+        >
+          Thời khóa biểu
+        </button>
+        <button
+          id="nav-selfstudy"
+          type="button"
+          onclick="switchMainSection('selfstudy')"
+          class="main-nav-btn shrink-0 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-bold transition cursor-pointer sm:px-4 sm:text-sm"
+        >
+          Học tự chọn
+        </button>
+        <button
+          id="nav-pronunciation"
+          type="button"
+          onclick="switchMainSection('pronunciation')"
+          class="main-nav-btn shrink-0 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-bold transition cursor-pointer sm:px-4 sm:text-sm"
+        >
+          Pronunciation
+        </button>
+        <button
+          id="nav-library"
+          type="button"
+          onclick="switchMainSection('library')"
+          class="main-nav-btn shrink-0 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-bold transition cursor-pointer sm:px-4 sm:text-sm"
+        >
+          Kho tài liệu
+        </button>
+        <button
+          id="nav-guide"
+          type="button"
+          onclick="switchMainSection('guide')"
+          class="main-nav-btn shrink-0 whitespace-nowrap rounded-xl border border-[#DCE4EC] bg-[#FAF9F6] px-3 py-2 text-xs font-bold text-[#486581] transition hover:bg-[#E3F2ED] hover:text-[#243B53] cursor-pointer sm:ml-auto sm:px-3.5"
+        >
+          Hướng dẫn
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="mx-auto max-w-5xl px-3 py-4 sm:px-6 sm:py-8">
+
+    <!-- Hộp nổi bật phía đầu trang: Chỉ dẫn cho người mới (ẩn mặc định, chỉ hiện khi bấm) -->
+    <section aria-label="Chỉ dẫn cho người mới" class="mb-5 rounded-3xl border-2 border-[#B9DDD0] bg-[#E3F2ED] shadow-2xs">
+      <button
+        id="btn-newcomer-guide"
+        type="button"
+        onclick="toggleNewcomerGuide()"
+        aria-expanded="false"
+        aria-controls="box-newcomer-guide"
+        class="flex w-full items-center justify-between gap-2.5 rounded-3xl px-4 py-3 text-left transition hover:bg-[#D5ECE4] cursor-pointer sm:gap-3 sm:px-5 sm:py-4"
+      >
+        <div class="flex items-center gap-3">
+          <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#243B53] text-xs font-bold text-[#FAF9F6]">
+            ★
+          </span>
+          <div>
+            <p class="text-sm font-bold text-[#243B53] sm:text-base">
+              Chỉ dẫn cho người mới — Các việc cần thực hiện khi vào nhóm
+            </p>
+            <p class="text-xs text-[#486581]">
+              Test đầu vào từng môn, in sách đúng trình độ và nộp báo cáo bài làm hằng ngày
+            </p>
+          </div>
+        </div>
+        <span
+          id="icon-newcomer-guide"
+          class="shrink-0 rounded-full bg-[#243B53] px-3.5 py-1.5 text-xs font-bold text-[#FAF9F6]"
+        >
+          Mở xem
+        </span>
+      </button>
+
+      <div
+        id="box-newcomer-guide"
+        class="hidden space-y-3 border-t border-[#C4E1D6] bg-[#FAF9F6] px-5 py-5 text-xs text-[#243B53] sm:text-sm rounded-b-3xl"
+      >
+        <!-- Bước 1 -->
+        <div class="space-y-2 rounded-2xl border border-[#E2DACB] bg-[#F3EFE6]/65 p-4">
+          <p class="font-bold text-[#243B53]">
+            1. Test đầu vào từng môn để chọn sách đúng trình độ (mỗi bộ sách có 1–3 level):
+          </p>
+          <ul class="space-y-2 pl-1">
+            <li>
+              <span class="font-bold">1 – Listening:</span>
+              <a
+                href="https://drive.google.com/drive/folders/1Ajn3ZxxPatURCcEOdOiGfBEeoTfVCP8n?usp=drive_link"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="ml-1.5 font-medium text-[#1D5B79] underline hover:text-[#243B53]"
+              >
+                Mở bài test Listening ↗
+              </a>
+            </li>
+            <li class="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <span>
+                <span class="font-bold">2 – Grammar Starter:</span>
+                <a
+                  href="https://drive.google.com/file/d/1A1b_L-zrlGswFZTvfppVW3qwRLkF3OAI/view?usp=sharing"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="ml-1.5 font-medium text-[#1D5B79] underline hover:text-[#243B53]"
+                >
+                  Đề test Grammar Starter ↗
+                </a>
+              </span>
+              <span class="text-[#486581]">·</span>
+              <a
+                href="https://drive.google.com/file/d/1QGTXYPROjN0F7e627zT6QEKyFbPKSHQi/view?usp=sharing"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="font-medium text-[#1D5B79] underline hover:text-[#243B53]"
+              >
+                Đáp án để dò ↗
+              </a>
+            </li>
+            <li>
+              <span class="font-bold">3 – Writing:</span>
+              <a
+                href="https://drive.google.com/drive/folders/1aIf0YoywQDoNIVAUVwQATDqAHFoBRvv3?usp=drive_link"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="ml-1.5 font-medium text-[#1D5B79] underline hover:text-[#243B53]"
+              >
+                Mở bài test Writing ↗
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Bước 2 -->
+        <div class="rounded-2xl border border-[#E2DACB] bg-[#F3EFE6]/65 p-4">
+          <p class="font-bold text-[#243B53]">2. In sách tương ứng sau khi test:</p>
+          <p class="mt-1 text-[#243B53]">
+            Mỗi môn bao gồm <strong>Student Book</strong> và <strong>Workbook</strong> nằm trong mục <strong>Bộ sách Bricks</strong> ở Kho tài liệu chung.
+          </p>
+        </div>
+
+        <!-- Bước 3 -->
+        <div class="rounded-2xl border border-[#C6E2D8] bg-[#E3F2ED]/60 p-4">
+          <p class="font-bold text-[#243B53]">3. Thực hiện báo cáo bài làm hằng ngày lên nhóm Facebook:</p>
+          <p class="mt-1 text-[#243B53]">
+            Đăng bài báo cáo kèm <strong>mã số học viên đã được cấp</strong> tại nhóm:
+            <a
+              href="https://www.facebook.com/groups/readwriteinc"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="ml-1 font-bold text-[#1D5B79] underline hover:text-[#243B53]"
+            >
+              facebook.com/groups/readwriteinc ↗
+            </a>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Thông báo nhẹ khi thưởng sao (không dùng alert) -->
+    <div
+      id="toastBanner"
+      role="status"
+      aria-live="polite"
+      class="mb-4 hidden items-center justify-between gap-3 rounded-2xl border border-[#BFE0D4] bg-[#E3F2ED] px-4 py-2.5 text-xs font-bold text-[#243B53] sm:text-sm"
+    >
+      <span id="toastText"></span>
+      <button type="button" onclick="hideToast()" class="text-xs text-[#486581] hover:text-[#243B53] cursor-pointer">
+        Đóng
+      </button>
+    </div>
+
+    <!-- =========================================================
+         MỤC 1: LỊCH THÁNG & THỜI KHÓA BIỂU (CHỈ HIỆN ĐÚNG 1 NGÀY KHI MỞ)
+         ========================================================= -->
+    <section id="section-schedule" class="main-section space-y-5">
+
+      <!-- Chế độ xem A: Lịch tháng -->
+      <div id="calendarView" class="rounded-3xl border border-[#DCE4EC] bg-[#FAF9F6] p-4 shadow-2xs sm:p-6">
+        <div class="mb-3 flex flex-col gap-2.5 sm:mb-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3">
+          <div>
+            <h2 class="text-base font-bold text-[#243B53] sm:text-xl">Lịch tháng</h2>
+            <p class="text-xs text-[#486581]">Bấm 1 ngày để mở đúng môn của ngày đó. Ô ngày tự động tô màu theo tỉ lệ bài hoàn thành.</p>
+          </div>
+
+          <div class="flex w-full items-center justify-between gap-1.5 rounded-2xl border border-[#DCE4EC] bg-[#F3EFE6] p-1.5 sm:w-auto sm:justify-start sm:gap-2">
+            <button
+              type="button"
+              onclick="changeMonth(-1)"
+              class="rounded-xl bg-[#FAF9F6] px-2.5 py-2 text-xs font-bold text-[#243B53] transition hover:bg-[#E3F2ED] cursor-pointer sm:px-3 sm:py-1.5"
+            >
+              ← <span class="hidden sm:inline">Tháng </span>Trước
+            </button>
+            <span id="monthTitle" class="min-w-[115px] text-center text-xs font-bold text-[#243B53] sm:min-w-[125px] sm:text-sm"></span>
+            <button
+              type="button"
+              onclick="changeMonth(1)"
+              class="rounded-xl bg-[#FAF9F6] px-2.5 py-2 text-xs font-bold text-[#243B53] transition hover:bg-[#E3F2ED] cursor-pointer sm:px-3 sm:py-1.5"
+            >
+              Sau<span class="hidden sm:inline"> tháng</span> →
+            </button>
+          </div>
+        </div>
+
+        <!-- 7 Thứ trong tuần -->
+        <div class="grid grid-cols-7 gap-1 text-center sm:gap-2.5">
+          <div class="rounded-lg bg-[#F3EFE6] py-1.5 text-[11px] font-bold text-[#243B53] sm:rounded-xl sm:py-2 sm:text-xs">T2</div>
+          <div class="rounded-lg bg-[#F3EFE6] py-1.5 text-[11px] font-bold text-[#243B53] sm:rounded-xl sm:py-2 sm:text-xs">T3</div>
+          <div class="rounded-lg bg-[#F3EFE6] py-1.5 text-[11px] font-bold text-[#243B53] sm:rounded-xl sm:py-2 sm:text-xs">T4</div>
+          <div class="rounded-lg bg-[#F3EFE6] py-1.5 text-[11px] font-bold text-[#243B53] sm:rounded-xl sm:py-2 sm:text-xs">T5</div>
+          <div class="rounded-lg bg-[#F3EFE6] py-1.5 text-[11px] font-bold text-[#243B53] sm:rounded-xl sm:py-2 sm:text-xs">T6</div>
+          <div class="rounded-lg bg-[#E3F2ED] py-1.5 text-[11px] font-bold text-[#243B53] sm:rounded-xl sm:py-2 sm:text-xs">T7</div>
+          <div class="rounded-lg bg-[#E3F2ED] py-1.5 text-[11px] font-bold text-[#243B53] sm:rounded-xl sm:py-2 sm:text-xs">CN</div>
+        </div>
+
+        <!-- Ô ngày trong tháng -->
+        <div id="calendarDays" class="mt-1.5 grid grid-cols-7 gap-1 sm:mt-2 sm:gap-2.5"></div>
+      </div>
+
+      <!-- Chế độ xem B: Chi tiết ĐÚNG 1 NGÀY được chọn (ẩn các ngày khác) -->
+      <div id="singleDayView" class="hidden rounded-3xl border border-[#DCE4EC] bg-[#FAF9F6] p-4 shadow-2xs sm:p-6">
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-[#EAE4D7] pb-4">
+          <button
+            type="button"
+            onclick="backToMonthView()"
+            class="rounded-xl border border-[#DCE4EC] bg-[#F3EFE6] px-3.5 py-2 text-xs font-bold text-[#243B53] transition hover:bg-[#E3F2ED] cursor-pointer"
+          >
+            ← Quay lại lịch tháng
+          </button>
+
+          <!-- Chọn nhanh sang đúng 1 ngày khác nếu muốn -->
+          <div class="flex items-center gap-2">
+            <label for="quickDaySelect" class="text-xs font-bold text-[#486581]">Đổi ngày:</label>
+            <select
+              id="quickDaySelect"
+              onchange="jumpToDayFromSelect(this.value)"
+              class="rounded-xl border border-[#DCE4EC] bg-[#FAF9F6] px-3 py-1.5 text-xs font-bold text-[#243B53] focus:outline-none"
+            ></select>
+          </div>
+        </div>
+
+        <div id="singleDayHeader" class="mb-4 flex flex-wrap items-center justify-between gap-2"></div>
+
+        <!-- Danh sách môn học CHỈ của ngày đang mở -->
+        <div id="singleDaySubjects" class="space-y-3"></div>
+      </div>
+
+    </section>
+
+
+    <!-- =========================================================
+         MỤC 1B: HỌC TỰ CHỌN THEO NGÀY & LỊCH SỬ DẠNG LỊCH THÁNG
+         ========================================================= -->
+    <section id="section-selfstudy" class="main-section hidden space-y-5">
+
+      <!-- Khung chọn ngày học & danh mục môn kèm số lượt tồn tuần -->
+      <div class="rounded-3xl border border-[#DCE4EC] bg-[#FAF9F6] p-4 shadow-2xs sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#EAE4D7] pb-4">
+          <div>
+            <h2 class="text-lg font-bold text-[#243B53] sm:text-xl">Học tự chọn</h2>
+            <p class="text-xs text-[#486581]">
+              Chọn ngày và tích môn đã học để trừ lượt tồn trong tuần.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <label for="selfStudyDatePicker" class="text-xs font-bold text-[#243B53]">Ngày học:</label>
+            <input
+              id="selfStudyDatePicker"
+              type="date"
+              onchange="onSelfStudyDateChange(this.value)"
+              class="rounded-xl border border-[#DCE4EC] bg-[#F3EFE6] px-3 py-1.5 text-xs font-bold text-[#243B53] focus:border-[#243B53] focus:outline-none"
+            />
+            <button
+              type="button"
+              onclick="setSelfStudyToday()"
+              class="rounded-xl border border-[#C6E2D8] bg-[#E3F2ED] px-3 py-1.5 text-xs font-bold text-[#243B53] transition hover:bg-[#D5ECE4] cursor-pointer"
+            >
+              Hôm nay
+            </button>
+          </div>
+        </div>
+
+        <!-- Danh mục các môn kèm mở ngoặc số lượt tồn trong tuần -->
+        <div class="mt-4">
+          <div class="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+            <h3 id="selfStudyWeekRangeTitle" class="text-sm font-bold text-[#243B53] sm:text-base">
+              Tuần này
+            </h3>
+            <div class="flex flex-wrap items-center gap-2.5 text-[11px] font-bold">
+              <span class="text-[#C81E1E]">● Chưa đủ (số âm)</span>
+              <span class="text-[#15803D]">● Đủ lượt (0)</span>
+              <span class="rainbow-over-target">● Học vượt (+số dương)</span>
+            </div>
+          </div>
+          <div id="selfStudySubjectGrid" class="grid grid-cols-1 gap-1.5 sm:grid-cols-2"></div>
+        </div>
+      </div>
+
+      <!-- Lịch sử tự học: Hiển thị gọn dạng Lịch tháng giống Thời khóa biểu tháng -->
+      <div class="rounded-3xl border border-[#DCE4EC] bg-[#FAF9F6] p-4 shadow-2xs sm:p-6">
+        <div id="selfStudyCalView">
+          <div class="mb-3 flex flex-col gap-2.5 sm:mb-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3">
+            <div>
+              <h3 class="text-base font-bold text-[#243B53] sm:text-lg">Lịch sử tự học theo tháng</h3>
+              <p class="text-xs text-[#486581]">Bấm vào từng ngày để xem/xóa môn đã học. Tuần học đủ môn yêu cầu và có ít nhất 1 môn học vượt sẽ thưởng quà bí mật Chủ Nhật.</p>
+            </div>
+
+            <div class="flex w-full items-center justify-between gap-1.5 rounded-2xl border border-[#DCE4EC] bg-[#F3EFE6] p-1.5 sm:w-auto sm:justify-start sm:gap-2">
+              <button
+                type="button"
+                onclick="changeSelfStudyCalMonth(-1)"
+                class="rounded-xl bg-[#FAF9F6] px-2.5 py-2 text-xs font-bold text-[#243B53] transition hover:bg-[#E3F2ED] cursor-pointer sm:px-3 sm:py-1.5"
+              >
+                ← <span class="hidden sm:inline">Tháng </span>Trước
+              </button>
+              <span id="selfStudyCalMonthTitle" class="min-w-[115px] text-center text-xs font-bold text-[#243B53] sm:min-w-[125px] sm:text-sm"></span>
+              <button
+                type="button"
+                onclick="changeSelfStudyCalMonth(1)"
+                class="rounded-xl bg-[#FAF9F6] px-2.5 py-2 text-xs font-bold text-[#243B53] transition hover:bg-[#E3F2ED] cursor-pointer sm:px-3 sm:py-1.5"
+              >
+                Sau<span class="hidden sm:inline"> tháng</span> →
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-7 gap-1 text-center sm:gap-2.5">
+            <div class="rounded-lg bg-[#F3EFE6] py-1.5 text-[11px] font-bold text-[#243B53] sm:rounded-xl sm:py-2 sm:text-xs">T2</div>
+            <div class="rounded-lg bg-[#F3EFE6] py-1.5 text-[11px] font-bold text-[#243B53] sm:rounded-xl sm:py-2 sm:text-xs">T3</div>
+            <div class="rounded-lg bg-[#F3EFE6] py-1.5 text-[11px] font-bold text-[#243B53] sm:rounded-xl sm:py-2 sm:text-xs">T4</div>
+            <div class="rounded-lg bg-[#F3EFE6] py-1.5 text-[11px] font-bold text-[#243B53] sm:rounded-xl sm:py-2 sm:text-xs">T5</div>
+            <div class="rounded-lg bg-[#F3EFE6] py-1.5 text-[11px] font-bold text-[#243B53] sm:rounded-xl sm:py-2 sm:text-xs">T6</div>
+            <div class="rounded-lg bg-[#E3F2ED] py-1.5 text-[11px] font-bold text-[#243B53] sm:rounded-xl sm:py-2 sm:text-xs">T7</div>
+            <div class="rounded-lg bg-[#E3F2ED] py-1.5 text-[11px] font-bold text-[#243B53] sm:rounded-xl sm:py-2 sm:text-xs">CN</div>
+          </div>
+
+          <div id="selfStudyCalDays" class="mt-1.5 grid grid-cols-7 gap-1 sm:mt-2 sm:gap-2.5"></div>
+        </div>
+
+        <!-- Chi tiết 1 ngày trong Lịch sử tự học khi bấm vào ô ngày trên lịch -->
+        <div id="selfStudyDayDetailView" class="hidden">
+          <div class="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-[#EAE4D7] pb-3">
+            <button
+              type="button"
+              onclick="backToSelfStudyCalMonth()"
+              class="rounded-xl border border-[#DCE4EC] bg-[#F3EFE6] px-3.5 py-2 text-xs font-bold text-[#243B53] transition hover:bg-[#E3F2ED] cursor-pointer"
+            >
+              ← Quay lại lịch tháng
+            </button>
+            <button
+              type="button"
+              onclick="useDetailDateForLogging()"
+              class="rounded-xl border border-[#C6E2D8] bg-[#E3F2ED] px-3.5 py-2 text-xs font-bold text-[#243B53] transition hover:bg-[#D5ECE4] cursor-pointer"
+            >
+              + Học thêm môn vào ngày này
+            </button>
+          </div>
+          <div id="selfStudyDayDetailHeader" class="mb-3"></div>
+          <div id="selfStudyDayDetailList" class="space-y-2"></div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- =========================================================
+         MỤC 2: LUYỆN PRONUNCIATION (ONE PHONIC CỦA BRICKS)
+         ========================================================= -->
+    <section id="section-pronunciation" class="main-section hidden space-y-4">
+      <div class="rounded-3xl border border-[#C6E2D8] bg-[#E3F2ED]/75 p-5 sm:p-6">
+        <div class="flex flex-wrap items-center gap-2">
+          <h2 class="text-lg font-bold text-[#243B53] sm:text-xl">Luyện pronunciation — One Phonic (Bricks)</h2>
+          <span class="rounded-full bg-[#243B53] px-3 py-1 text-xs font-bold text-[#FAF9F6]">
+            Dành cho học sinh yếu phần phát âm
+          </span>
+        </div>
+        <p class="mt-1.5 text-xs text-[#243B53] sm:text-sm">
+          Tải ứng dụng <strong>One Phonic</strong> của <strong>Bricks</strong> để luyện ghép âm, khẩu hình và phát âm chuẩn hằng ngày.
+        </p>
+
+        <!-- Link tải app One Phonic của Bricks -->
+        <div class="mt-4 flex flex-wrap gap-2.5">
+          <a
+            href="https://apps.apple.com/search?term=Bricks%20One%20Phonic"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="rounded-xl bg-[#243B53] px-4 py-2 text-xs font-bold text-[#FAF9F6] transition hover:bg-[#334E68]"
+          >
+            Tải trên App Store (iOS) ↗
+          </a>
+          <a
+            href="https://play.google.com/store/search?q=Bricks%20One%20Phonic&c=apps"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="rounded-xl bg-[#243B53] px-4 py-2 text-xs font-bold text-[#FAF9F6] transition hover:bg-[#334E68]"
+          >
+            Tải trên Google Play (Android) ↗
+          </a>
+        </div>
+
+        <!-- Chắt lọc học liệu phù hợp cho luyện phát âm -->
+        <div class="mt-4 rounded-2xl border border-[#C2DDD3] bg-[#FAF9F6] p-4 text-xs text-[#243B53] sm:text-sm">
+          <p class="font-bold">Học liệu kết hợp rèn phát âm (10–15 phút đầu giờ):</p>
+          <ul class="mt-1.5 list-disc space-y-1 pl-5 text-[#243B53]">
+            <li><strong>One Phonic (Bricks):</strong> Luyện tách âm, ghép vần và nhận diện âm cuối (/s/, /z/, /t/, /d/, /k/).</li>
+            <li><strong>Brain Bank Book Aloud 1 &amp; Little Fox:</strong> Nghe mẫu và nhại lại ngữ điệu từng câu ngắn (shadowing).</li>
+            <li><strong>Google Read Along:</strong> Đọc to đoạn ngắn để hệ thống chấm và sửa lỗi phát âm từng từ.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Hộp hướng dẫn học One Phonic (ẩn mặc định, bấm mới mở) -->
+      <div class="rounded-2xl border border-[#DCE4EC] bg-[#FAF9F6]">
+        <button
+          id="btn-guide-onephonic"
+          type="button"
+          onclick="toggleExclusiveBox('box-guide-onephonic', 'btn-guide-onephonic')"
+          class="flex w-full items-center justify-between gap-3 rounded-2xl px-5 py-4 text-left text-sm font-bold text-[#243B53] transition hover:bg-[#F3EFE6]/70 cursor-pointer"
+        >
+          <span>Hướng dẫn học One Phonic</span>
+          <span id="icon-box-guide-onephonic" class="text-xs text-[#486581]">Mở</span>
+        </button>
+        <div id="box-guide-onephonic" class="hidden border-t border-[#EAE4D7] px-5 py-4 text-xs text-[#243B53] sm:text-sm">
+          <ol class="list-decimal space-y-1.5 pl-5">
+            <li><strong>Nghe âm &amp; từ mẫu:</strong> Nghe chuẩn từng âm và từ trên One Phonic.</li>
+            <li><strong>Tách — ghép âm:</strong> Đánh vần tách từng âm rồi ghép thành từ trọn vẹn.</li>
+            <li><strong>Quy tắc 3 lần:</strong> Nghe mẫu 1 lần — nhại lại to rõ 2 lần, chú ý khẩu hình và âm cuối.</li>
+            <li><strong>Ứng dụng vào bài đọc:</strong> Đọc lại các từ vừa luyện trong bài Brain Bank, Little Fox hoặc Google Read Along.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         MỤC 3: KHO TÀI LIỆU CHUNG (PHÂN LOẠI THEO MÔN, ĐỒNG BỘ KIỂU CHỮ)
+         ========================================================= -->
+    <section id="section-library" class="main-section hidden space-y-3">
+      <div class="mb-2">
+        <h2 class="text-lg font-bold text-[#243B53] sm:text-xl">Kho tài liệu chung</h2>
+        <p class="text-xs text-[#486581]">Phân loại theo từng môn học. Mỗi lần chỉ mở đúng 1 hộp tài liệu để giữ trang gọn gàng.</p>
+      </div>
+
+      <!-- Nhóm môn 0: Luyện Pronunciation (One Phonic) -->
+      <div class="rounded-2xl border border-[#DCE4EC] bg-[#FAF9F6] shadow-2xs">
+        <button
+          id="btn-lib-pronunciation"
+          type="button"
+          onclick="toggleExclusiveBox('box-lib-pronunciation', 'btn-lib-pronunciation')"
+          class="flex w-full items-center justify-between gap-3 rounded-2xl px-5 py-3.5 text-left text-sm font-bold text-[#243B53] transition hover:bg-[#F3EFE6]/70 cursor-pointer"
+        >
+          <span>Pronunciation (One Phonic &amp; Tài liệu luyện phát âm)</span>
+          <span id="icon-box-lib-pronunciation" class="text-xs text-[#486581]">Mở</span>
+        </button>
+        <div id="box-lib-pronunciation" class="hidden space-y-3 border-t border-[#EAE4D7] bg-[#F3EFE6]/55 px-5 py-4 text-xs text-[#243B53] sm:text-sm rounded-b-2xl">
+          <div class="space-y-2 rounded-xl border border-[#E2DACB] bg-[#FAF9F6] p-3.5">
+            <div>
+              <span class="font-bold">Tài liệu Pronunciation (Thư mục Drive):</span>
+              <a href="https://drive.google.com/drive/folders/1HdNVcP56bTmIZI3o6EM4UFOk2xH2QBJi?usp=drive_link" target="_blank" rel="noopener noreferrer" class="ml-1.5 font-medium text-[#1D5B79] underline hover:text-[#243B53]">
+                Mở thư mục Drive ↗
+              </a>
+            </div>
+            <div>
+              <span class="font-bold">Tài liệu Pronunciation (File hướng dẫn / học liệu):</span>
+              <a href="https://drive.google.com/file/d/1l_3m_AOoehSnMpJe7FHAY_XhmxcH3sgI/view?usp=drive_link" target="_blank" rel="noopener noreferrer" class="ml-1.5 font-medium text-[#1D5B79] underline hover:text-[#243B53]">
+                Mở tài liệu Drive ↗
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Nhóm môn 1: Bộ sách Harcourt (Đọc hiểu & Từ vựng) -->
+      <div class="rounded-2xl border border-[#DCE4EC] bg-[#FAF9F6] shadow-2xs">
+        <button
+          id="btn-lib-harcourt"
+          type="button"
+          onclick="toggleExclusiveBox('box-lib-harcourt', 'btn-lib-harcourt')"
+          class="flex w-full items-center justify-between gap-3 rounded-2xl px-5 py-3.5 text-left text-sm font-bold text-[#243B53] transition hover:bg-[#F3EFE6]/70 cursor-pointer"
+        >
+          <span>Bộ sách Harcourt (Đọc hiểu, từ vựng &amp; tài liệu bổ trợ)</span>
+          <span id="icon-box-lib-harcourt" class="text-xs text-[#486581]">Mở</span>
+        </button>
+        <div id="box-lib-harcourt" class="hidden space-y-3 border-t border-[#EAE4D7] bg-[#F3EFE6]/55 px-5 py-4 text-xs text-[#243B53] sm:text-sm rounded-b-2xl">
+          <div class="space-y-2 rounded-xl border border-[#E2DACB] bg-[#FAF9F6] p-3.5">
+            <div>
+              <span class="font-bold">Harcourt Reading Grade 1:</span>
+              <a href="https://drive.google.com/drive/folders/12s39Fyr7f8F_X61JVVwxeLeoaa4sPPOk?usp=sharing" target="_blank" rel="noopener noreferrer" class="ml-1.5 font-medium text-[#1D5B79] underline hover:text-[#243B53]">
+                Mở thư mục Drive ↗
+              </a>
+            </div>
+            <div>
+              <span class="font-bold">Harcourt Reading Grade 2:</span>
+              <a href="https://drive.google.com/drive/folders/10T04PIZxCk0wDuO2lrXqU6iOp7QwcUKQ?usp=drive_link" target="_blank" rel="noopener noreferrer" class="ml-1.5 font-medium text-[#1D5B79] underline hover:text-[#243B53]">
+                Mở thư mục Drive ↗
+              </a>
+            </div>
+            <div>
+              <span class="font-bold">Từ vựng Harcourt (Quizlet):</span>
+              <a href="https://quizlet.com/user/lehanhliy/folders/harcourt-1a?i=7er3o2&x=1xqt" target="_blank" rel="noopener noreferrer" class="ml-1.5 font-medium text-[#1D5B79] underline hover:text-[#243B53]">
+                Mở bộ thẻ Quizlet ↗
+              </a>
+            </div>
+            <div>
+              <span class="font-bold">Tài liệu bổ trợ Harcourt (Phần 1):</span>
+              <a href="https://drive.google.com/drive/folders/1XjyqE2Mq7wH2RrbPIMakPV6OV_W2PHbM?usp=drive_link" target="_blank" rel="noopener noreferrer" class="ml-1.5 font-medium text-[#1D5B79] underline hover:text-[#243B53]">
+                Mở thư mục Drive ↗
+              </a>
+            </div>
+            <div>
+              <span class="font-bold">Tài liệu bổ trợ Harcourt (Phần 2):</span>
+              <a href="https://drive.google.com/drive/folders/15R6czZKucIatvRr8NU4sckWy_JPgji1U?usp=drive_link" target="_blank" rel="noopener noreferrer" class="ml-1.5 font-medium text-[#1D5B79] underline hover:text-[#243B53]">
+                Mở thư mục Drive ↗
+              </a>
+            </div>
+          </div>
+
+          <!-- Quy trình đọc hiểu Harcourt đặt ngay cùng link sách -->
+          <div class="rounded-xl border border-[#C6E2D8] bg-[#E3F2ED]/65 p-3.5">
+            <p class="font-bold text-[#243B53]">Quy trình 4 bước đọc hiểu "Thám tử nhí" (Harcourt Grade 1):</p>
+            <ol class="mt-1.5 list-decimal space-y-1 pl-5 text-xs text-[#243B53] sm:text-sm">
+              <li><strong>Quan sát manh mối:</strong> Xem tranh bìa và tiêu đề để dự đoán nội dung bài đọc.</li>
+              <li><strong>Đọc câu hỏi trước:</strong> Đọc lướt câu hỏi cuối bài để xác định từ khóa cần tìm.</li>
+              <li><strong>Đọc to &amp; gắn màu:</strong> Đọc rõ bài văn, gạch chân từ vựng và âm trọng tâm.</li>
+              <li><strong>Tìm bằng chứng:</strong> Khoanh tròn dòng chứa câu trả lời trực tiếp trong bài trước khi ghi đáp án.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+
+      <!-- Nhóm môn 2: Bộ sách Brain Bank (Nghe nói & Thuyết trình Mindmap) -->
+      <div class="rounded-2xl border border-[#DCE4EC] bg-[#FAF9F6] shadow-2xs">
+        <button
+          id="btn-lib-brainbank"
+          type="button"
+          onclick="toggleExclusiveBox('box-lib-brainbank', 'btn-lib-brainbank')"
+          class="flex w-full items-center justify-between gap-3 rounded-2xl px-5 py-3.5 text-left text-sm font-bold text-[#243B53] transition hover:bg-[#F3EFE6]/70 cursor-pointer"
+        >
+          <span>Bộ sách Brain Bank (Nghe nói &amp; thuyết trình Mindmap)</span>
+          <span id="icon-box-lib-brainbank" class="text-xs text-[#486581]">Mở</span>
+        </button>
+        <div id="box-lib-brainbank" class="hidden space-y-3 border-t border-[#EAE4D7] bg-[#F3EFE6]/55 px-5 py-4 text-xs text-[#243B53] sm:text-sm rounded-b-2xl">
+          <!-- Chỉ gồm đúng 2 link của Brain Bank -->
+          <div class="space-y-2 rounded-xl border border-[#E2DACB] bg-[#FAF9F6] p-3.5">
+            <div>
+              <span class="font-bold">Brainbank social grade 1:</span>
+              <a href="https://drive.google.com/drive/folders/1fGe2jocIpaMzq9V9wZp8eaJkFZTJ7-e1?usp=drive_link" target="_blank" rel="noopener noreferrer" class="ml-1.5 font-medium text-[#1D5B79] underline hover:text-[#243B53]">
+                Mở thư mục Drive ↗
+              </a>
+            </div>
+            <div>
+              <span class="font-bold">Brain Bank Book Aloud 1:</span>
+              <a href="https://drive.google.com/drive/folders/18AMPMDm1095yHv67m19YbQkJyuo69Cna?usp=drive_link" target="_blank" rel="noopener noreferrer" class="ml-1.5 font-medium text-[#1D5B79] underline hover:text-[#243B53]">
+                Mở thư mục Drive ↗
+              </a>
+            </div>
+          </div>
+
+          <!-- Quy trình 4 bước Brain Bank đặt ngay trong khu vực link Brain Bank -->
+          <div class="rounded-xl border border-[#C6E2D8] bg-[#E3F2ED]/65 p-3.5">
+            <p class="font-bold text-[#243B53]">Quy trình 4 bước học Brain Bank 1 qua Mindmap &amp; thuyết trình:</p>
+            <ol class="mt-1.5 list-decimal space-y-1 pl-5 text-xs text-[#243B53] sm:text-sm">
+              <li><strong>Watch &amp; Shadow:</strong> Xem video 1–2 lần và nhại lại ngữ điệu theo từng câu ngắn.</li>
+              <li><strong>Build Mindmap:</strong> Vẽ chủ đề trung tâm, tỏa các nhánh đặc điểm/hành động và 1 nhánh liên hệ bản thân.</li>
+              <li><strong>Mini Presentation:</strong> Chỉ tay vào từng nhánh và thuyết trình 4–6 câu hoàn chỉnh.</li>
+              <li><strong>Video Recording:</strong> Ba mẹ quay lại video để theo dõi sự tự tin và độ trôi chảy của bé.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+
+      <!-- Nhóm môn 3: Bộ sách Bricks (Listening, Grammar & Writing) -->
+      <div class="rounded-2xl border border-[#DCE4EC] bg-[#FAF9F6] shadow-2xs">
+        <button
+          id="btn-lib-bricks-starters"
+          type="button"
+          onclick="toggleExclusiveBox('box-lib-bricks-starters', 'btn-lib-bricks-starters')"
+          class="flex w-full items-center justify-between gap-3 rounded-2xl px-5 py-3.5 text-left text-sm font-bold text-[#243B53] transition hover:bg-[#F3EFE6]/70 cursor-pointer"
+        >
+          <span>Bộ sách Bricks (Listening 100, First Grammar &amp; Writing 50)</span>
+          <span id="icon-box-lib-bricks-starters" class="text-xs text-[#486581]">Mở</span>
+        </button>
+        <div id="box-lib-bricks-starters" class="hidden space-y-3 border-t border-[#EAE4D7] bg-[#F3EFE6]/55 px-5 py-4 text-xs text-[#243B53] sm:text-sm rounded-b-2xl">
+          <div class="space-y-1.5 rounded-xl border border-[#E2DACB] bg-[#FAF9F6] p-3.5">
+            <p class="font-bold text-[#243B53]">1. Bricks Easy Listening 100 (Level 1 → Level 3):</p>
+            <p class="text-xs text-[#486581]">Luyện phản xạ nghe từ đơn, cụm từ ngắn và hội thoại 2–3 lượt, tốc độ chậm, từ vựng quen thuộc.</p>
+            <div class="pt-0.5">
+              <a href="https://drive.google.com/drive/folders/1hsJol3Zhm6kXtwimBamxcPXBGw4ahwF3?usp=drive_link" target="_blank" rel="noopener noreferrer" class="font-bold text-[#1D5B79] underline hover:text-[#243B53]">
+                Student Book + Workbook + Test Resources ↗
+              </a>
+            </div>
+          </div>
+
+          <div class="space-y-1.5 rounded-xl border border-[#E2DACB] bg-[#FAF9F6] p-3.5">
+            <p class="font-bold text-[#243B53]">2. Bricks First Grammar (Level 1 → Level 2) &amp; Ngữ pháp bổ trợ:</p>
+            <p class="text-xs text-[#486581]">Thiết kế dạng truyện tranh trực quan, giới thiệu ngữ pháp nền tảng (danh từ, động từ to be, tính từ sở hữu, hiện tại đơn).</p>
+            <div class="flex flex-wrap gap-x-4 gap-y-1.5 pt-0.5">
+              <a href="https://drive.google.com/drive/folders/1tQJYwedQeWBmLo7t4RtoSjzVlDYiKOUj?usp=drive_link" target="_blank" rel="noopener noreferrer" class="font-bold text-[#1D5B79] underline hover:text-[#243B53]">
+                Bricks First Grammar Level 1 ↗
+              </a>
+              <a href="https://drive.google.com/drive/folders/1Ny8ctwspninS6PZRHUBk-54cw9ZpQw4q?usp=drive_link" target="_blank" rel="noopener noreferrer" class="font-bold text-[#1D5B79] underline hover:text-[#243B53]">
+                Bricks First Grammar Level 2 ↗
+              </a>
+            </div>
+            <div class="mt-2 border-t border-[#EAE4D7] pt-2">
+              <span class="font-bold text-[#243B53]">Ngữ pháp bổ trợ — New Round Up Starter EXE 2005 (CD-ROM):</span>
+              <a href="https://drive.google.com/drive/folders/1RoWmf-eKgVlDqyz_eSAWwNb7Ka7YkFXQ?usp=drive_link" target="_blank" rel="noopener noreferrer" class="ml-1.5 font-bold text-[#1D5B79] underline hover:text-[#243B53]">
+                Mở thư mục Drive ↗
+              </a>
+            </div>
+          </div>
+
+          <div class="space-y-1.5 rounded-xl border border-[#E2DACB] bg-[#FAF9F6] p-3.5">
+            <p class="font-bold text-[#243B53]">3. Bricks Writing 50 (Level 1 → Level 3):</p>
+            <p class="text-xs text-[#486581]">Tập trung hoàn thiện cấu trúc câu đơn (S + V + O), chính tả và dấu câu.</p>
+            <div class="flex flex-wrap gap-x-4 gap-y-1.5 pt-0.5">
+              <a href="https://drive.google.com/drive/folders/1YFh_f99JqW4eneWQ-42wJPMGGlpf5O2G?usp=drive_link" target="_blank" rel="noopener noreferrer" class="font-bold text-[#1D5B79] underline hover:text-[#243B53]">
+                Level 1 ↗
+              </a>
+              <a href="https://drive.google.com/drive/folders/1n3vspbGd2vNKfkd4Zl5AwjZmoiQPOtqH?usp=drive_link" target="_blank" rel="noopener noreferrer" class="font-bold text-[#1D5B79] underline hover:text-[#243B53]">
+                Level 2 ↗
+              </a>
+              <a href="https://drive.google.com/drive/folders/1JJasZdf19r5ETQs0oLxyM8WIIPWo-Ylz?usp=drive_link" target="_blank" rel="noopener noreferrer" class="font-bold text-[#1D5B79] underline hover:text-[#243B53]">
+                Level 3 ↗
+              </a>
+            </div>
+            <div class="mt-2 border-t border-[#EAE4D7] pt-2">
+              <span class="font-bold text-[#243B53]">4. Bricks Writing 100:</span>
+              <a href="https://drive.google.com/drive/folders/1l2eUl1vN-LtiYWv4sd1Kygzh2m6EBUQz?usp=sharing" target="_blank" rel="noopener noreferrer" class="ml-1.5 font-bold text-[#1D5B79] underline hover:text-[#243B53]">
+                Mở thư mục Drive Writing 100 ↗
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Nhóm môn 4: Little Fox & LittleCat.vn -->
+      <div class="rounded-2xl border border-[#DCE4EC] bg-[#FAF9F6] shadow-2xs">
+        <button
+          id="btn-lib-littlefox"
+          type="button"
+          onclick="toggleExclusiveBox('box-lib-littlefox', 'btn-lib-littlefox')"
+          class="flex w-full items-center justify-between gap-3 rounded-2xl px-5 py-3.5 text-left text-sm font-bold text-[#243B53] transition hover:bg-[#F3EFE6]/70 cursor-pointer"
+        >
+          <span>Little Fox &amp; LittleCat.vn (Truyện hoạt hình &amp; luyện ngữ điệu)</span>
+          <span id="icon-box-lib-littlefox" class="text-xs text-[#486581]">Mở</span>
+        </button>
+        <div id="box-lib-littlefox" class="hidden space-y-3 border-t border-[#EAE4D7] bg-[#F3EFE6]/55 px-5 py-4 text-xs text-[#243B53] sm:text-sm rounded-b-2xl">
+          <div class="space-y-2 rounded-xl border border-[#E2DACB] bg-[#FAF9F6] p-3.5">
+            <div>
+              <span class="font-bold">FOX 5 LEVEL mới (Google Drive):</span>
+              <a href="https://drive.google.com/drive/folders/1P-1VFDTNZTGzFVYw29tDrA2QgagfZ9IW?fbclid=IwAR2gUAUCMU3wcx5zQJ8yoW-tGG2UgZ5EkB8JiWpvBdS8f28gdNUfT0aYimk" target="_blank" rel="noopener noreferrer" class="ml-1.5 font-medium text-[#1D5B79] underline hover:text-[#243B53]">
+                Mở thư mục Drive ↗
+              </a>
+            </div>
+            <div>
+              <span class="font-bold">Website LittleCat.vn:</span>
+              <a href="https://littlecat.vn" target="_blank" rel="noopener noreferrer" class="ml-1.5 font-medium text-[#1D5B79] underline hover:text-[#243B53]">
+                Mở trang littlecat.vn ↗
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Nhóm môn 5: Google Read Along -->
+      <div class="rounded-2xl border border-[#DCE4EC] bg-[#FAF9F6] shadow-2xs">
+        <button
+          id="btn-lib-readalong"
+          type="button"
+          onclick="toggleExclusiveBox('box-lib-readalong', 'btn-lib-readalong')"
+          class="flex w-full items-center justify-between gap-3 rounded-2xl px-5 py-3.5 text-left text-sm font-bold text-[#243B53] transition hover:bg-[#F3EFE6]/70 cursor-pointer"
+        >
+          <span>Google Read Along (Ứng dụng luyện đọc &amp; chỉnh phát âm)</span>
+          <span id="icon-box-lib-readalong" class="text-xs text-[#486581]">Mở</span>
+        </button>
+        <div id="box-lib-readalong" class="hidden space-y-3 border-t border-[#EAE4D7] bg-[#F3EFE6]/55 px-5 py-4 text-xs text-[#243B53] sm:text-sm rounded-b-2xl">
+          <div class="rounded-xl border border-[#E2DACB] bg-[#FAF9F6] p-3.5">
+            <span class="font-bold">Google Read Along (App / Web):</span>
+            <a href="https://readalong.google.com" target="_blank" rel="noopener noreferrer" class="ml-1.5 font-medium text-[#1D5B79] underline hover:text-[#243B53]">
+              Mở readalong.google.com ↗
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Nhóm môn 6: Nghe chép chính tả (ELFAST & CD-ROM Dictation) -->
+      <div class="rounded-2xl border border-[#DCE4EC] bg-[#FAF9F6] shadow-2xs">
+        <button
+          id="btn-lib-elfast-roundup"
+          type="button"
+          onclick="toggleExclusiveBox('box-lib-elfast-roundup', 'btn-lib-elfast-roundup')"
+          class="flex w-full items-center justify-between gap-3 rounded-2xl px-5 py-3.5 text-left text-sm font-bold text-[#243B53] transition hover:bg-[#F3EFE6]/70 cursor-pointer"
+        >
+          <span>Nghe chép chính tả (ELFAST &amp; CD-ROM Dictation)</span>
+          <span id="icon-box-lib-elfast-roundup" class="text-xs text-[#486581]">Mở</span>
+        </button>
+        <div id="box-lib-elfast-roundup" class="hidden space-y-3 border-t border-[#EAE4D7] bg-[#F3EFE6]/55 px-5 py-4 text-xs text-[#243B53] sm:text-sm rounded-b-2xl">
+          <div class="rounded-xl border border-[#E2DACB] bg-[#FAF9F6] p-3.5">
+            <span class="font-bold">ELFAST — Start Reading for Children (I) (Dictation, grammar &amp; reading):</span>
+            <a href="https://www.eslfast.com/kidsenglish/" target="_blank" rel="noopener noreferrer" class="ml-1.5 font-medium text-[#1D5B79] underline hover:text-[#243B53]">
+              Mở website ELFAST ↗
+            </a>
+          </div>
+
+          <div class="space-y-1.5 rounded-xl border border-[#E2DACB] bg-[#FAF9F6] p-3.5">
+            <p class="font-bold text-[#243B53]">Cài đặt CD-ROM Dictation (Bricks Easy Listening 100):</p>
+            <div class="flex flex-wrap gap-x-4 gap-y-1.5 pt-0.5">
+              <a href="https://drive.google.com/file/d/1Kw1c5gLVrVHusvZrHGSReRmNxEQcAaSO/view?usp=drive_link" target="_blank" rel="noopener noreferrer" class="font-medium text-[#1D5B79] underline hover:text-[#243B53]">
+                CD-ROM Dictation Level 1 ↗
+              </a>
+              <a href="https://drive.google.com/file/d/1z6x7uSovOEDJHUDq9Egs-JJj3I_FqJ71/view?usp=drive_link" target="_blank" rel="noopener noreferrer" class="font-medium text-[#1D5B79] underline hover:text-[#243B53]">
+                CD-ROM Dictation Level 2 ↗
+              </a>
+              <a href="https://drive.google.com/file/d/1l3jFxKIS-UNAYiX3fNbJ4w7LbXvCLh5X/view?usp=drive_link" target="_blank" rel="noopener noreferrer" class="font-medium text-[#1D5B79] underline hover:text-[#243B53]">
+                CD-ROM Dictation Level 3 ↗
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         MỤC PHỤ ĐỘC LẬP: HƯỚNG DẪN NGẮN GỌN
+         ========================================================= -->
+    <section id="section-guide" class="main-section hidden rounded-3xl border border-[#DCE4EC] bg-[#F3EFE6]/80 p-5 sm:p-6">
+      <h2 class="text-lg font-bold text-[#243B53] sm:text-xl">Hướng dẫn ngắn gọn</h2>
+      <ul class="mt-3 space-y-2.5 text-xs text-[#243B53] sm:text-sm">
+        <li><strong>1. Học theo thời khóa biểu:</strong> Bấm 1 ngày trên lịch tháng để xem các môn của ngày đó. Ô ngày trên lịch tháng sẽ tự động tô màu dâng dần theo số bài đã hoàn thành trong ngày.</li>
+        <li><strong>2. Học tự chọn:</strong> Chọn ngày và tích môn bất kỳ đã học trong ngày để trừ số lượt tồn của tuần.</li>
+        <li><strong>3. Quy tắc cộng Sao (⭐) và Gấu bông (🧸):</strong>
+          <ul class="mt-1 list-disc space-y-1 pl-5 text-[#243B53]">
+            <li>Mỗi môn hoàn thành trong <strong>Học theo thời khóa biểu</strong> hoặc nằm trong số lượt chỉ tiêu tuần của <strong>Học tự chọn</strong> được tự động cộng <strong>+1 ⭐</strong> ở góc trên màn hình.</li>
+            <li>Ở mục <strong>Học tự chọn</strong>, khi bé học <strong>vượt quá số lượt yêu cầu trong tuần</strong> của một môn bất kỳ, mỗi lượt học vượt sẽ tự động được thưởng <strong>+1 🧸 Gấu bông</strong> (không tính bằng sao).</li>
+          </ul>
+        </li>
+        <li><strong>4. Luyện Pronunciation &amp; Kho tài liệu chung:</strong> Tải app <strong>One Phonic</strong> của Bricks và mở từng hộp tài liệu theo môn; mở hộp mới sẽ tự đóng hộp đang mở.</li>
+      </ul>
+    </section>
+
+      <!-- Hộp mở Quà bí mật cuối tuần (Chủ Nhật) -->
+    <div
+      id="secretGiftModal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="secretGiftTitle"
+      class="fixed inset-0 z-50 hidden items-center justify-center bg-[#243B53]/50 p-4 backdrop-blur-2xs"
+    >
+      <div class="w-full max-w-md rounded-3xl border-2 border-[#C6E2D8] bg-[#FAF9F6] p-6 text-center shadow-xl">
+        <p class="text-xs font-bold uppercase tracking-wider text-[#486581]" id="secretGiftWeekLabel">
+          Phần thưởng cuối tuần
+        </p>
+        <h3 id="secretGiftTitle" class="mt-1 text-lg font-bold text-[#243B53] sm:text-xl">
+          Hộp quà bí mật ngày Chủ Nhật
+        </h3>
+
+        <div id="secretGiftClosedState" class="mt-5 space-y-4">
+          <div class="mx-auto flex h-24 w-24 items-center justify-center rounded-3xl border border-[#C6E2D8] bg-[#E3F2ED] text-5xl shadow-2xs">
+            🎁
+          </div>
+          <p class="text-xs text-[#486581] sm:text-sm">
+            Tuần này bé đã hoàn thành đủ các môn yêu cầu và có ít nhất 1 môn học vượt! Bấm mở để nhận quà.
+          </p>
+          <button
+            type="button"
+            onclick="revealCurrentSecretGift()"
+            class="w-full rounded-2xl bg-[#243B53] px-5 py-3 text-sm font-bold text-[#FAF9F6] transition hover:bg-[#334E68] cursor-pointer"
+          >
+            Mở hộp quà bí mật ✨
+          </button>
+        </div>
+
+        <div id="secretGiftRevealedState" class="mt-5 hidden space-y-4">
+          <div class="mx-auto flex h-28 w-28 items-center justify-center rounded-3xl border-2 border-[#8FCBB6] bg-[#E3F2ED] text-6xl shadow-2xs">
+            <span id="secretGiftEmoji">🎁</span>
+          </div>
+          <div>
+            <p class="text-xs font-bold text-[#15803D]">Bé nhận được:</p>
+            <p id="secretGiftItemName" class="mt-1 text-xl font-extrabold text-[#243B53]"></p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onclick="closeSecretGiftModal()"
+          class="mt-5 w-full rounded-xl border border-[#DCE4EC] bg-[#F3EFE6] px-4 py-2 text-xs font-bold text-[#243B53] transition hover:bg-[#E3F2ED] cursor-pointer"
+        >
+          Đóng
+        </button>
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="border-t border-[#DCE4EC] bg-[#F3EFE6]/60 py-4 text-center text-xs text-[#486581]">
+    Lớp Starter 2016 -2017
+  </footer>
+
+  <script>
+    const STORAGE_KEY = "starter_2016_2017_progress_v2_fresh";
+
+    const LINKS = {
+      readAlong: "https://readalong.google.com",
+      harcourtG1: "https://drive.google.com/drive/folders/12s39Fyr7f8F_X61JVVwxeLeoaa4sPPOk?usp=sharing",
+      harcourtG2: "https://drive.google.com/drive/folders/10T04PIZxCk0wDuO2lrXqU6iOp7QwcUKQ?usp=drive_link",
+      harcourtSupp1: "https://drive.google.com/drive/folders/1XjyqE2Mq7wH2RrbPIMakPV6OV_W2PHbM?usp=drive_link",
+      harcourtSupp2: "https://drive.google.com/drive/folders/15R6czZKucIatvRr8NU4sckWy_JPgji1U?usp=drive_link",
+      brainBankSocial: "https://drive.google.com/drive/folders/1fGe2jocIpaMzq9V9wZp8eaJkFZTJ7-e1?usp=drive_link",
+      brainBankAloud: "https://drive.google.com/drive/folders/18AMPMDm1095yHv67m19YbQkJyuo69Cna?usp=drive_link",
+      fox5Level: "https://drive.google.com/drive/folders/1P-1VFDTNZTGzFVYw29tDrA2QgagfZ9IW?fbclid=IwAR2gUAUCMU3wcx5zQJ8yoW-tGG2UgZ5EkB8JiWpvBdS8f28gdNUfT0aYimk",
+      elfast1: "https://www.eslfast.com/kidsenglish/",
+      roundUp: "https://drive.google.com/drive/folders/1RoWmf-eKgVlDqyz_eSAWwNb7Ka7YkFXQ?usp=drive_link",
+      harcourtVocab: "https://quizlet.com/user/lehanhliy/folders/harcourt-1a?i=7er3o2&x=1xqt",
+      bricksListening100Main: "https://drive.google.com/drive/folders/1hsJol3Zhm6kXtwimBamxcPXBGw4ahwF3?usp=drive_link",
+      bricksListening100Cd1: "https://drive.google.com/file/d/1Kw1c5gLVrVHusvZrHGSReRmNxEQcAaSO/view?usp=drive_link",
+      bricksListening100Cd2: "https://drive.google.com/file/d/1z6x7uSovOEDJHUDq9Egs-JJj3I_FqJ71/view?usp=drive_link",
+      bricksListening100Cd3: "https://drive.google.com/file/d/1l3jFxKIS-UNAYiX3fNbJ4w7LbXvCLh5X/view?usp=drive_link",
+      bricksFirstGrammar1: "https://drive.google.com/drive/folders/1tQJYwedQeWBmLo7t4RtoSjzVlDYiKOUj?usp=drive_link",
+      bricksFirstGrammar2: "https://drive.google.com/drive/folders/1Ny8ctwspninS6PZRHUBk-54cw9ZpQw4q?usp=drive_link",
+      bricksWriting50Lv1: "https://drive.google.com/drive/folders/1YFh_f99JqW4eneWQ-42wJPMGGlpf5O2G?usp=drive_link",
+      bricksWriting50Lv2: "https://drive.google.com/drive/folders/1n3vspbGd2vNKfkd4Zl5AwjZmoiQPOtqH?usp=drive_link",
+      bricksWriting50Lv3: "https://drive.google.com/drive/folders/1JJasZdf19r5ETQs0oLxyM8WIIPWo-Ylz?usp=drive_link"
+    };
+
+    // =========================================================================
+    // VÙNG CẤU HÌNH MÔN HỌC & LỊCH TUẦN (CHỈ CẦN SỬA KHU VỰC NÀY CHO BẢN KHÁC)
+    // =========================================================================
+    const EXTRA_SELF_STUDY_BOOKS = [
+      "One Phonic (Bricks)",
+      "LittleCat.vn",
+      "Bricks Writing 100",
+      "New Round Up Starter"
+    ];
+
+    function normalizeSubjectName(rawName) {
+      if (rawName.startsWith("Brain Bank")) return "Brain Bank Book Aloud 1 / Mindmap";
+      if (rawName.startsWith("Harcourt Reading")) return "Harcourt Reading Grade 1 / 2";
+      if (rawName.startsWith("Bricks Easy Listening")) return "Bricks Easy Listening 100";
+      return rawName;
+    }
+
+    // Thời khóa biểu 7 ngày (Thứ 2 = 0 .. Chủ nhật = 6)
+    const WEEKLY_SCHEDULE = [
+      {
+        dayLabel: "Thứ Hai",
+        focus: "Phonics, Harcourt G1 & Bricks",
+        subjects: [
+          {
+            id: "s1",
+            time: "00–15p",
+            name: "Warm-up & Flashcard / Từ vựng",
+            lessonTitle: "Bài 1: Âm ngắn /a/ & Từ vựng trường lớp",
+            guide: "Đọc to từng từ theo thẻ 3 lần, chỉ tay vào chữ cái đầu và đố bé tìm vật tương ứng quanh phòng."
+          },
+          {
+            id: "s2",
+            time: "15–30p",
+            name: "Brain Bank Book Aloud 1",
+            lessonTitle: "Unit 1: My Daily Routine — Nghe & đọc to",
+            guide: "Cho bé nghe mẫu 1 lượt, sau đó đọc nối tiếp từng câu rõ âm cuối và vỗ tay theo nhịp câu."
+          },
+          {
+            id: "s3",
+            time: "30–45p",
+            name: "Harcourt Reading Grade 1",
+            lessonTitle: "Story 1: Sam, Come Back! — Đọc hiểu cơ bản",
+            guide: "Xem tranh đoán truyện trước khi đọc, gạch chân từ khóa chính và trả lời 2 câu hỏi ngắn Ai / Làm gì."
+          },
+          {
+            id: "s4",
+            time: "45–60p",
+            name: "Bricks Easy Listening 100",
+            lessonTitle: "Unit 1: Luyện phản xạ nghe từ đơn & hội thoại 2–3 lượt",
+            guide: "Nghe audio tốc độ chậm, chỉ tranh nhận diện từ khóa và nhắc lại ngắn gọn theo nhân vật."
+          }
+        ]
+      },
+      {
+        dayLabel: "Thứ Ba",
+        focus: "Brain Bank, ELFAST & Bricks Grammar",
+        subjects: [
+          {
+            id: "s1",
+            time: "00–15p",
+            name: "Google Read Along",
+            lessonTitle: "Chủ đề gia đình & bạn bè — Luyện phát âm",
+            guide: "Khuyến khích bé tự sửa từ bị đọc vấp bằng cách tách âm chậm rồi đọc lại trọn câu."
+          },
+          {
+            id: "s2",
+            time: "15–30p",
+            name: "Brainbank social grade 1",
+            lessonTitle: "Social Studies: Helping at Home",
+            guide: "Cùng bé nêu 2 việc tốt có thể làm ở nhà và nói 1–2 câu đơn giản mô tả hành động đó."
+          },
+          {
+            id: "s3",
+            time: "30–45p",
+            name: "ELFAST : Start Reading for Children I",
+            lessonTitle: "Short Passage 1: A Day at the Park",
+            guide: "Nghe từng câu ngắn, chép chính tả 3–4 từ trọng tâm và đọc lại toàn đoạn một lần."
+          },
+          {
+            id: "s4",
+            time: "45–60p",
+            name: "Bricks First Grammar",
+            lessonTitle: "Unit 1: Danh từ & Mạo từ a / an qua truyện tranh",
+            guide: "Đọc khung truyện tranh minh họa, nhận diện danh từ và điền nhanh a hoặc an theo âm đầu."
+          }
+        ]
+      },
+      {
+        dayLabel: "Thứ Tư",
+        focus: "Little Fox & Harcourt Bổ trợ 1",
+        subjects: [
+          {
+            id: "s1",
+            time: "00–15p",
+            name: "FOX 5 LEVEL mới (Little Fox)",
+            lessonTitle: "Truyện hoạt hình ngắn: Nghe hiểu & phản xạ",
+            guide: "Xem 1 tập truyện không phụ đề trước, sau đó nhắc lại 2 câu thoại bé thích nhất."
+          },
+          {
+            id: "s2",
+            time: "15–30p",
+            name: "Brain Bank Book Aloud 1",
+            lessonTitle: "Unit 2: Things I Like — Luyện ngữ điệu",
+            guide: "Đóng vai hỏi – đáp ngắn giữa mẹ và bé dựa trên các từ khóa có trong bài."
+          },
+          {
+            id: "s3",
+            time: "30–45p",
+            name: "Tài liệu bổ trợ Harcourt (Phần 1)",
+            lessonTitle: "Phiếu luyện tập: Phân biệt âm đầu & ghép vần",
+            guide: "Làm từng bài tập nhỏ theo thứ tự, nhờ bé tự giải thích lý do chọn đáp án."
+          },
+          {
+            id: "s4",
+            time: "45–60p",
+            name: "Bricks Writing 50",
+            lessonTitle: "Unit 1: Hoàn thiện cấu trúc câu đơn (S + V + O)",
+            guide: "Sắp xếp từ thành câu đơn hoàn chỉnh, kiểm tra chữ viết hoa đầu câu và dấu chấm cuối câu."
+          }
+        ]
+      },
+      {
+        dayLabel: "Thứ Năm",
+        focus: "Harcourt G2 & Bricks First Grammar",
+        subjects: [
+          {
+            id: "s1",
+            time: "00–15p",
+            name: "Google Read Along",
+            lessonTitle: "Luyện đọc câu dài hơn với nhịp ngắt nghỉ",
+            guide: "Nghỉ nhẹ ở dấu phẩy và dấu chấm, đọc lại những từ nhiều âm tiết còn chưa rõ."
+          },
+          {
+            id: "s2",
+            time: "15–30p",
+            name: "Brainbank social grade 1",
+            lessonTitle: "Social Studies: Rules Around Us",
+            guide: "Thảo luận nhanh 1 nội quy lớp học hoặc giao thông và kể lại bằng câu ngắn."
+          },
+          {
+            id: "s3",
+            time: "30–45p",
+            name: "Harcourt Reading Grade 2",
+            lessonTitle: "Reading Selection: Tìm ý chính & chi tiết",
+            guide: "Đọc từng đoạn ngắn, tóm tắt 1 câu ý chính của đoạn và nối với hình minh họa."
+          },
+          {
+            id: "s4",
+            time: "45–60p",
+            name: "Bricks First Grammar",
+            lessonTitle: "Unit 2: Động từ to be (am/is/are) & Tính từ sở hữu",
+            guide: "Quan sát truyện tranh ngữ pháp, ghép đúng chủ ngữ với am/is/are và đặt 3 câu về đồ vật của bé."
+          }
+        ]
+      },
+      {
+        dayLabel: "Thứ Sáu",
+        focus: "Thám tử nhí & Bricks Dictation",
+        subjects: [
+          {
+            id: "s1",
+            time: "00–15p",
+            name: "FOX 5 LEVEL mới (Little Fox)",
+            lessonTitle: "Ôn tập từ vựng qua tình huống truyện",
+            guide: "Khi gặp từ mới trong truyện, đoán nghĩa qua ngữ cảnh rồi ghi nhớ bằng 1 cụm từ ngắn."
+          },
+          {
+            id: "s2",
+            time: "15–30p",
+            name: "Brain Bank Book Aloud 1",
+            lessonTitle: "Unit 3: Where Is It? — Giới từ chỉ vị trí",
+            guide: "Dùng đồ vật thật đặt in / on / under để bé nói vị trí thành câu hoàn chỉnh."
+          },
+          {
+            id: "s3",
+            time: "30–45p",
+            name: "Tài liệu bổ trợ Harcourt (Phần 2)",
+            lessonTitle: "Thám tử nhí: Săn từ khóa & trả lời câu hỏi",
+            guide: "Hướng dẫn bé tìm manh mối trong đoạn văn để trả lời câu hỏi Ở đâu / Vì sao."
+          },
+          {
+            id: "s4",
+            time: "45–60p",
+            name: "Bricks Easy Listening 100 (CD-ROM Dictation)",
+            lessonTitle: "Nghe chép từ đơn & cụm từ ngắn trên CD-ROM",
+            guide: "Mở phần Dictation, nghe từng cụm từ chậm và gõ/viết lại đúng chính tả từng từ."
+          }
+        ]
+      },
+      {
+        dayLabel: "Thứ Bảy",
+        focus: "Mindmap, Thuyết trình & Bricks Writing",
+        subjects: [
+          {
+            id: "s1",
+            time: "00–15p",
+            name: "Google Read Along",
+            lessonTitle: "Khởi động giọng đọc rõ ràng trước phần thuyết trình",
+            guide: "Đọc ấm giọng 1 đoạn ngắn và chú ý phát âm rõ phụ âm cuối."
+          },
+          {
+            id: "s2",
+            time: "15–35p",
+            name: "Brain Bank 1 (Mindmap & Thuyết trình)",
+            lessonTitle: "Vẽ sơ đồ tư duy chủ đề tuần & trình bày ngắn",
+            guide: "Vẽ 1 nhánh chính + 3 nhánh từ khóa, sau đó bé đứng hoặc ngồi nói lại bài trong 1–2 phút."
+          },
+          {
+            id: "s3",
+            time: "35–50p",
+            name: "Harcourt Reading Grade 1 / 2",
+            lessonTitle: "Kể lại cốt truyện theo trình tự đầu – giữa – cuối",
+            guide: "Nhờ bé kể lại 3 ý chính của truyện đã học trong tuần bằng lời của bé."
+          },
+          {
+            id: "s4",
+            time: "50–60p",
+            name: "Bricks Writing 50",
+            lessonTitle: "Thực hành viết đoạn 3–4 câu đơn đúng chính tả & dấu câu",
+            guide: "Dựa vào từ gợi ý viết 3–4 câu ngắn theo mẫu S + V + O và tự kiểm tra lại lỗi chính tả."
+          }
+        ]
+      },
+      {
+        dayLabel: "Chủ Nhật",
+        focus: "Ôn tập tổng hợp",
+        subjects: [
+          {
+            id: "s1",
+            time: "00–15p",
+            name: "FOX 5 LEVEL mới (Little Fox)",
+            lessonTitle: "Xem lại tập truyện yêu thích & ôn từ khóa",
+            guide: "Cho bé chọn lại tập truyện yêu thích nhất tuần và kể lại 1 chi tiết thú vị."
+          },
+          {
+            id: "s2",
+            time: "15–30p",
+            name: "Brainbank social grade 1",
+            lessonTitle: "Ôn chủ đề đời sống & gắn kết gia đình",
+            guide: "Trò chuyện ngắn bằng tiếng Anh xoay quanh chủ đề tuần này một cách thoải mái."
+          },
+          {
+            id: "s3",
+            time: "30–45p",
+            name: "Bricks First Grammar & Easy Listening 100",
+            lessonTitle: "Ôn nhanh mẫu câu thì hiện tại đơn & nghe lại hội thoại tuần",
+            guide: "Nghe lại 1 đoạn hội thoại ngắn và đặt 2 câu với thì hiện tại đơn."
+          },
+          {
+            id: "s4",
+            time: "45–60p",
+            name: "Google Read Along",
+            lessonTitle: "Tổng kết tuần & khen thưởng sao cố gắng",
+            guide: "Đọc nhẹ nhàng 1 bài cuối tuần và tổng kết thành tích học tập cùng bé."
+          }
+        ]
+      }
+    ];
+
+    const MONTH_NAMES = [
+      "Tháng 1", "Tháng 2", "Tháng 3", "Tháng 4", "Tháng 5", "Tháng 6",
+      "Tháng 7", "Tháng 8", "Tháng 9", "Tháng 10", "Tháng 11", "Tháng 12"
+    ];
+
+    // Trạng thái lưu localStorage
+    let state = {
+      completedByDate: {},
+      lessonOverrides: {},
+      stars: 0,
+      selfStudyByDate: {}, // { "YYYY-MM-DD": [ { uid, subjectName, note } ] }
+      selfStudyNotes: {},  // { "YYYY-MM-DD::subjectName": "Tên bài học / ghi chú" }
+      secretGiftsByWeek: {} // { "mondayISO": { name, emoji, opened } }
+    };
+
+    let currentYear = 2026;
+    let currentMonth = 10; // Tháng 11
+    let activeDateKey = null;
+    let activeMainSection = "schedule";
+    let activeExclusiveBoxId = null;
+    let activeExclusiveBtnId = null;
+    let selectedSelfStudyISO = null;
+    let selfStudyCalYear = new Date().getFullYear();
+    let selfStudyCalMonth = new Date().getMonth();
+    let activeSelfStudyDetailISO = null;
+
+
+    // Tổng hợp sẵn từng môn từ thời khóa biểu mẫu (inSchedule: true) + các sách ngoài thời khóa biểu mẫu (inSchedule: false)
+    function getWeeklySubjectQuotas() {
+      const map = new Map();
+      WEEKLY_SCHEDULE.forEach((dayObj) => {
+        dayObj.subjects.forEach((sub) => {
+          const norm = normalizeSubjectName(sub.name);
+          map.set(norm, (map.get(norm) || 0) + 1);
+        });
+      });
+      const list = Array.from(map.entries()).map(([name, weeklyTarget]) => ({
+        name,
+        weeklyTarget,
+        inSchedule: true
+      }));
+      EXTRA_SELF_STUDY_BOOKS.forEach((extraName) => {
+        if (!map.has(extraName)) {
+          list.push({
+            name: extraName,
+            weeklyTarget: 0,
+            inSchedule: false
+          });
+        }
+      });
+      return list;
+    }
+
+    function getTodayISO() {
+      return formatDateISO(new Date());
+    }
+
+    function isPastDateISO(isoStr) {
+      return isoStr < getTodayISO();
+    }
+
+    const SECRET_GIFT_POOL = [
+      { name: "một chiếc kem", emoji: "🍦" },
+      { name: "một miếng Pizza", emoji: "🍕" },
+      { name: "1 đĩa mỳ ý", emoji: "🍝" },
+      { name: "một món đồ chơi lego", emoji: "🧱" },
+      { name: "1 hộp sữa chua", emoji: "🥛" },
+      { name: "1 thẻ xem phim", emoji: "🎟️" },
+      { name: "1 thẻ chuyên gia học tập", emoji: "🏅" }
+    ];
+
+    function pickRandomSecretGift(mondayISO) {
+      let hash = 0;
+      const seed = `${mondayISO}-${Date.now()}-${Math.random()}`;
+      for (let i = 0; i < seed.length; i++) {
+        hash = ((hash << 5) - hash) + seed.charCodeAt(i);
+        hash |= 0;
+      }
+      const idx = Math.abs(hash) % SECRET_GIFT_POOL.length;
+      return SECRET_GIFT_POOL[idx];
+    }
+
+    // Kiểm tra tuần chứa anyDateISO có đủ điều kiện nhận quà bí mật không:
+    // 1) Học đủ các lượt theo yêu cầu (tất cả môn trong TKB đều >= weeklyTarget)
+    // 2) Có ít nhất 1 môn học vượt (> weeklyTarget với môn trong TKB, hoặc > 0 với sách ngoài TKB)
+    function checkWeekSecretGiftEligibility(anyDateISO) {
+      const weekDates = getWeekISODates(anyDateISO);
+      const mondayISO = weekDates[0];
+      const sundayISO = weekDates[6];
+      const quotas = getWeeklySubjectQuotas();
+      const scheduleQuotas = quotas.filter((q) => q.inSchedule);
+
+      const weekCounts = {};
+      weekDates.forEach((dIso) => {
+        (state.selfStudyByDate[dIso] || []).forEach((entry) => {
+          weekCounts[entry.subjectName] = (weekCounts[entry.subjectName] || 0) + 1;
+        });
+      });
+
+      const metAllTargets = scheduleQuotas.every(
+        (q) => (weekCounts[q.name] || 0) >= q.weeklyTarget
+      );
+      if (!metAllTargets) {
+        return { eligible: false, mondayISO, sundayISO };
+      }
+
+      const hasOverTarget = quotas.some((q) => {
+        const c = weekCounts[q.name] || 0;
+        if (q.inSchedule) return c > q.weeklyTarget;
+        return c > 0;
+      });
+
+      return {
+        eligible: hasOverTarget,
+        mondayISO,
+        sundayISO
+      };
+    }
+
+    let activeGiftMondayISO = null;
+
+    function openSecretGiftModal(mondayISO, sundayISO) {
+      if (!state.secretGiftsByWeek) state.secretGiftsByWeek = {};
+      activeGiftMondayISO = mondayISO;
+
+      const modal = document.getElementById("secretGiftModal");
+      const weekLabel = document.getElementById("secretGiftWeekLabel");
+      const closedBox = document.getElementById("secretGiftClosedState");
+      const revealedBox = document.getElementById("secretGiftRevealedState");
+      const emojiEl = document.getElementById("secretGiftEmoji");
+      const nameEl = document.getElementById("secretGiftItemName");
+
+      if (!modal) return;
+      const sunFormatted = sundayISO.split("-").reverse().join("/");
+      if (weekLabel) weekLabel.textContent = `Quà bí mật Chủ Nhật (${sunFormatted})`;
+
+      const existing = state.secretGiftsByWeek[mondayISO];
+      if (existing && existing.opened) {
+        closedBox.classList.add("hidden");
+        revealedBox.classList.remove("hidden");
+        if (emojiEl) emojiEl.textContent = existing.emoji;
+        if (nameEl) nameEl.textContent = existing.name;
+      } else {
+        closedBox.classList.remove("hidden");
+        revealedBox.classList.add("hidden");
+      }
+
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function revealCurrentSecretGift() {
+      if (!activeGiftMondayISO) return;
+      if (!state.secretGiftsByWeek) state.secretGiftsByWeek = {};
+
+      let gift = state.secretGiftsByWeek[activeGiftMondayISO];
+      if (!gift || !gift.name) {
+        const picked = pickRandomSecretGift(activeGiftMondayISO);
+        gift = { name: picked.name, emoji: picked.emoji, opened: true };
+      } else {
+        gift.opened = true;
+      }
+      state.secretGiftsByWeek[activeGiftMondayISO] = gift;
+      saveState();
+
+      const closedBox = document.getElementById("secretGiftClosedState");
+      const revealedBox = document.getElementById("secretGiftRevealedState");
+      const emojiEl = document.getElementById("secretGiftEmoji");
+      const nameEl = document.getElementById("secretGiftItemName");
+
+      if (closedBox) closedBox.classList.add("hidden");
+      if (revealedBox) revealedBox.classList.remove("hidden");
+      if (emojiEl) emojiEl.textContent = gift.emoji;
+      if (nameEl) nameEl.textContent = gift.name;
+
+      renderSelfStudyCalendar();
+    }
+
+    function closeSecretGiftModal() {
+      const modal = document.getElementById("secretGiftModal");
+      if (!modal) return;
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      activeGiftMondayISO = null;
+    }
+
+    function formatDateISO(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const d = String(dateObj.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function parseDateISO(isoStr) {
+      const [y, m, d] = isoStr.split("-").map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function formatVietnameseDate(isoStr) {
+      const dt = parseDateISO(isoStr);
+      const dayNames = ["Chủ Nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];
+      return `${dayNames[dt.getDay()]}, ${String(dt.getDate()).padStart(2, "0")}/${String(dt.getMonth() + 1).padStart(2, "0")}/${dt.getFullYear()}`;
+    }
+
+    // Lấy danh sách 7 ngày ISO (Thứ 2 -> Chủ Nhật) của tuần chứa isoStr
+    function getWeekISODates(isoStr) {
+      const dt = parseDateISO(isoStr);
+      const jsDay = dt.getDay(); // 0 = CN, 1 = T2 ... 6 = T7
+      const diffToMonday = jsDay === 0 ? -6 : 1 - jsDay;
+      const monday = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate() + diffToMonday);
+      const dates = [];
+      for (let i = 0; i < 7; i++) {
+        const cur = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i);
+        dates.push(formatDateISO(cur));
+      }
+      return dates;
+    }
+
+    // Tính tổng số Gấu bông tích lũy trên toàn bộ các tuần tự học (mỗi lượt vượt chỉ tiêu tuần hoặc học thêm sách ngoài TKB = 1 gấu bông)
+    function computeTotalBears() {
+      const quotas = getWeeklySubjectQuotas();
+      const quotaMap = Object.fromEntries(quotas.map((q) => [q.name, q]));
+
+      const weekBuckets = {};
+      Object.entries(state.selfStudyByDate || {}).forEach(([iso, entries]) => {
+        if (!Array.isArray(entries) || entries.length === 0) return;
+        const mondayISO = getWeekISODates(iso)[0];
+        if (!weekBuckets[mondayISO]) weekBuckets[mondayISO] = {};
+        entries.forEach((item) => {
+          weekBuckets[mondayISO][item.subjectName] = (weekBuckets[mondayISO][item.subjectName] || 0) + 1;
+        });
+      });
+
+      let bears = 0;
+      Object.values(weekBuckets).forEach((subjCounts) => {
+        Object.entries(subjCounts).forEach(([subj, count]) => {
+          const info = quotaMap[subj];
+          if (info && !info.inSchedule) {
+            bears += count;
+          } else {
+            const target = info ? info.weeklyTarget : 1;
+            if (count > target) {
+              bears += (count - target);
+            }
+          }
+        });
+      });
+      return bears;
+    }
+
+    function getDateKey(y, m, d) {
+      return `${y}-${m}-${d}`;
+    }
+
+    function getScheduleForDate(y, m, d) {
+      const jsDay = new Date(y, m, d).getDay(); // 0 = CN, 1 = T2 ... 6 = T7
+      const idx = jsDay === 0 ? 6 : jsDay - 1;
+      return WEEKLY_SCHEDULE[idx];
+    }
+
+    function isDayCompleted(y, m, d) {
+      const key = getDateKey(y, m, d);
+      const sched = getScheduleForDate(y, m, d);
+      const doneIds = state.completedByDate[key] || [];
+      return sched.subjects.length > 0 && sched.subjects.every((sub) => doneIds.includes(sub.id));
+    }
+
+    function updateStarUI(animate, animateBear = false) {
+      const countEl = document.getElementById("totalStarsCount");
+      const iconEl = document.getElementById("starBadgeIcon");
+      const bearCountEl = document.getElementById("totalBearsCount");
+      const bearIconEl = document.getElementById("bearBadgeIcon");
+
+      if (countEl) countEl.textContent = String(state.stars);
+      if (bearCountEl) bearCountEl.textContent = String(computeTotalBears());
+
+      if (animate && iconEl) {
+        iconEl.classList.remove("star-pop");
+        void iconEl.offsetWidth;
+        iconEl.classList.add("star-pop");
+      }
+      if (animateBear && bearIconEl) {
+        bearIconEl.classList.remove("star-pop");
+        void bearIconEl.offsetWidth;
+        bearIconEl.classList.add("star-pop");
+      }
+    }
+
+    function showToast(message) {
+      const banner = document.getElementById("toastBanner");
+      const text = document.getElementById("toastText");
+      if (!banner || !text) return;
+      text.textContent = message;
+      banner.classList.remove("hidden");
+      banner.classList.add("flex");
+    }
+
+    function hideToast() {
+      const banner = document.getElementById("toastBanner");
+      if (!banner) return;
+      banner.classList.add("hidden");
+      banner.classList.remove("flex");
+    }
+
+    function switchMainSection(sectionName) {
+      activeMainSection = sectionName;
+
+      // Ẩn toàn bộ các mục chính, chỉ hiện đúng mục được chọn
+      document.querySelectorAll(".main-section").forEach((sec) => {
+        sec.classList.add("hidden");
+      });
+      const target = document.getElementById(`section-${sectionName}`);
+      if (target) target.classList.remove("hidden");
+
+      // Cập nhật trạng thái nút điều hướng
+      document.querySelectorAll(".main-nav-btn").forEach((btn) => {
+        btn.classList.remove("bg-[#243B53]", "text-[#FAF9F6]");
+        if (btn.id !== "nav-guide") {
+          btn.classList.add("bg-[#FAF9F6]", "text-[#243B53]");
+        }
+      });
+
+      const activeBtn = document.getElementById(`nav-${sectionName}`);
+      if (activeBtn) {
+        activeBtn.classList.remove("bg-[#FAF9F6]", "text-[#243B53]", "text-[#486581]");
+        activeBtn.classList.add("bg-[#243B53]", "text-[#FAF9F6]");
+      }
+
+      if (sectionName === "selfstudy") {
+        renderSelfStudy();
+      }
+    }
+
+    function toggleNewcomerGuide() {
+      const box = document.getElementById("box-newcomer-guide");
+      const btn = document.getElementById("btn-newcomer-guide");
+      const icon = document.getElementById("icon-newcomer-guide");
+      if (!box) return;
+
+      const isHidden = box.classList.contains("hidden");
+      if (isHidden) {
+        box.classList.remove("hidden");
+        if (btn) btn.setAttribute("aria-expanded", "true");
+        if (icon) icon.textContent = "Đóng";
+      } else {
+        box.classList.add("hidden");
+        if (btn) btn.setAttribute("aria-expanded", "false");
+        if (icon) icon.textContent = "Mở xem";
+      }
+    }
+
+    function toggleExclusiveBox(boxId, btnId) {
+      const box = document.getElementById(boxId);
+      if (!box) return;
+
+      const isCurrentlyOpen = !box.classList.contains("hidden");
+
+      // Đóng hộp đang mở trước đó (nếu có) để mỗi lần chỉ mở đúng 1 hộp
+      if (activeExclusiveBoxId && activeExclusiveBoxId !== boxId) {
+        const prevBox = document.getElementById(activeExclusiveBoxId);
+        const prevIcon = document.getElementById(`icon-${activeExclusiveBoxId}`);
+        if (prevBox) prevBox.classList.add("hidden");
+        if (prevIcon) prevIcon.textContent = "Mở";
+      }
+
+      const icon = document.getElementById(`icon-${boxId}`);
+      if (isCurrentlyOpen) {
+        box.classList.add("hidden");
+        if (icon) icon.textContent = "Mở";
+        activeExclusiveBoxId = null;
+        activeExclusiveBtnId = null;
+      } else {
+        box.classList.remove("hidden");
+        if (icon) icon.textContent = "Đóng";
+        activeExclusiveBoxId = boxId;
+        activeExclusiveBtnId = btnId;
+      }
+    }
+
+    function changeMonth(delta) {
+      currentMonth += delta;
+      if (currentMonth < 0) {
+        currentMonth = 11;
+        currentYear -= 1;
+      } else if (currentMonth > 11) {
+        currentMonth = 0;
+        currentYear += 1;
+      }
+      activeDateKey = null;
+      backToMonthView();
+    }
+
+    function renderCalendar() {
+      const titleEl = document.getElementById("monthTitle");
+      const gridEl = document.getElementById("calendarDays");
+      if (!titleEl || !gridEl) return;
+
+      titleEl.textContent = `${MONTH_NAMES[currentMonth]} / ${currentYear}`;
+
+      const firstDayJs = new Date(currentYear, currentMonth, 1).getDay();
+      const startOffset = firstDayJs === 0 ? 6 : firstDayJs - 1;
+      const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+
+      let html = "";
+      for (let i = 0; i < startOffset; i++) {
+        html += `<div class="min-h-[56px] rounded-xl border border-transparent bg-[#F3EFE6]/35 sm:min-h-[92px] sm:rounded-2xl"></div>`;
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const key = getDateKey(currentYear, currentMonth, day);
+        const sched = getScheduleForDate(currentYear, currentMonth, day);
+        const doneIds = state.completedByDate[key] || [];
+        const totalSubs = sched.subjects.length;
+        const doneCount = sched.subjects.filter((sub) => doneIds.includes(sub.id)).length;
+        const pct = totalSubs > 0 ? Math.round((doneCount / totalSubs) * 100) : 0;
+        const completed = pct === 100;
+
+        // Tô màu ô ngày theo đúng tỉ lệ hoàn thành (từ dưới lên trên)
+        const fillColor = completed ? "#CBE9DE" : "#DDF2EA";
+        const baseColor = "#FAF9F6";
+        const progressBgStyle =
+          pct > 0
+            ? `background: linear-gradient(to top, ${fillColor} 0%, ${fillColor} ${pct}%, ${baseColor} ${pct}%, ${baseColor} 100%);`
+            : `background-color: ${baseColor};`;
+
+        html += `
+          <button
+            type="button"
+            onclick="openSingleDay(${currentYear}, ${currentMonth}, ${day})"
+            style="${progressBgStyle}"
+            title="Hoàn thành ${doneCount}/${totalSubs} bài"
+            class="flex min-h-[56px] flex-col justify-between rounded-xl border p-1.5 text-left transition hover:border-[#243B53] cursor-pointer sm:min-h-[92px] sm:rounded-2xl sm:p-2.5 ${
+              completed
+                ? "completed-day-card border-[#8FCBB6]"
+                : pct > 0
+                ? "border-[#B8D8CC]"
+                : "border-[#DCE4EC]"
+            }"
+          >
+            <div class="flex w-full flex-col items-start justify-between gap-0.5 sm:flex-row sm:items-center sm:gap-1">
+              <span class="text-xs font-bold leading-none text-[#243B53] sm:text-sm">${day}</span>
+              <span class="text-[9px] font-bold leading-none sm:text-[10px] ${completed ? "text-[#243B53]" : pct > 0 ? "text-[#15803D]" : "text-[#486581]"}">${doneCount}/${totalSubs}</span>
+            </div>
+            <p class="mt-1 hidden line-clamp-2 text-[10px] leading-tight text-[#486581] sm:block sm:text-[11px]">
+              ${sched.focus}
+            </p>
+          </button>
+        `;
+      }
+
+      gridEl.innerHTML = html;
+    }
+
+    function openSingleDay(y, m, d) {
+      activeDateKey = getDateKey(y, m, d);
+      document.getElementById("calendarView").classList.add("hidden");
+      document.getElementById("singleDayView").classList.remove("hidden");
+      populateQuickDaySelect(y, m, d);
+      renderSingleDay(y, m, d);
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.completedByDate = parsed.completedByDate || {};
+          state.lessonOverrides = parsed.lessonOverrides || {};
+          state.stars = Number(parsed.stars) || 0;
+          state.selfStudyByDate = parsed.selfStudyByDate || {};
+          state.selfStudyNotes = parsed.selfStudyNotes || {};
+          state.secretGiftsByWeek = parsed.secretGiftsByWeek || {};
+        }
+      } catch (e) {
+        state = { completedByDate: {}, lessonOverrides: {}, stars: 0, selfStudyByDate: {}, selfStudyNotes: {}, secretGiftsByWeek: {} };
+      }
+      if (!selectedSelfStudyISO) {
+        selectedSelfStudyISO = formatDateISO(new Date());
+      }
+      updateStarUI(false, false);
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // Bỏ qua nếu bộ nhớ trình duyệt hạn chế
+      }
+    }
+
+    function getLessonTitle(key, sub) {
+      const overrideKey = `${key}:${sub.id}`;
+      const custom = state.lessonOverrides[overrideKey];
+      if (typeof custom === "string" && custom.trim() !== "") {
+        return custom.trim();
+      }
+      return sub.lessonTitle;
+    }
+
+    function updateLessonTitle(key, y, m, d, subjectId, newTitle) {
+      const overrideKey = `${key}:${subjectId}`;
+      const trimmed = newTitle.trim();
+      if (trimmed) {
+        state.lessonOverrides[overrideKey] = trimmed;
+      } else {
+        delete state.lessonOverrides[overrideKey];
+      }
+      saveState();
+      renderSingleDay(y, m, d);
+    }
+
+    function backToMonthView() {
+      activeDateKey = null;
+      document.getElementById("singleDayView").classList.add("hidden");
+      document.getElementById("calendarView").classList.remove("hidden");
+      renderCalendar();
+    }
+
+    function populateQuickDaySelect(y, m, selectedDay) {
+      const select = document.getElementById("quickDaySelect");
+      if (!select) return;
+      const daysInMonth = new Date(y, m + 1, 0).getDate();
+      let opts = "";
+      for (let day = 1; day <= daysInMonth; day++) {
+        const sched = getScheduleForDate(y, m, day);
+        const val = `${y}-${m}-${day}`;
+        const sel = day === selectedDay ? "selected" : "";
+        opts += `<option value="${val}" ${sel}>${sched.dayLabel}, ${day}/${m + 1}</option>`;
+      }
+      select.innerHTML = opts;
+    }
+
+    function jumpToDayFromSelect(val) {
+      const parts = val.split("-").map(Number);
+      if (parts.length === 3) {
+        openSingleDay(parts[0], parts[1], parts[2]);
+      }
+    }
+
+    function renderSingleDay(y, m, d) {
+      const key = getDateKey(y, m, d);
+      const sched = getScheduleForDate(y, m, d);
+      const doneIds = state.completedByDate[key] || [];
+      const finishedDay = sched.subjects.every((sub) => doneIds.includes(sub.id));
+
+      const headerEl = document.getElementById("singleDayHeader");
+      const listEl = document.getElementById("singleDaySubjects");
+
+      if (headerEl) {
+        headerEl.innerHTML = `
+          <div>
+            <h2 class="text-lg font-bold text-[#243B53] sm:text-xl">
+              ${sched.dayLabel}, ngày ${d}/${m + 1}/${y}
+            </h2>
+            <p class="text-xs text-[#486581]">Chủ đề: ${sched.focus} · Tích mỗi môn +1 ⭐</p>
+          </div>
+          <span class="rounded-full px-3 py-1 text-xs font-bold ${
+            finishedDay
+              ? "bg-[#243B53] text-[#FAF9F6]"
+              : "bg-[#E3F2ED] text-[#243B53]"
+          }">
+            ${finishedDay ? "Đã hoàn thành ngày" : `Đã xong ${doneIds.length}/${sched.subjects.length} môn`}
+          </span>
+        `;
+      }
+
+      if (listEl) {
+        listEl.innerHTML = sched.subjects
+          .map((sub) => {
+            const checked = doneIds.includes(sub.id);
+            const lessonName = getLessonTitle(key, sub);
+            return `
+              <div class="flex flex-col justify-between gap-3 rounded-2xl border p-4 transition sm:flex-row sm:items-start ${
+                checked
+                  ? "border-[#B8D8CC] bg-[#E3F2ED]/70"
+                  : "border-[#DCE4EC] bg-[#FAF9F6]"
+              }">
+                <div class="flex items-start gap-3">
+                  <input
+                    id="chk-${key}-${sub.id}"
+                    type="checkbox"
+                    ${checked ? "checked" : ""}
+                    onchange="toggleSubjectDone('${key}', ${y}, ${m}, ${d}, '${sub.id}', this.checked)"
+                    class="mt-0.5 h-6 w-6 shrink-0 rounded-md border-[#486581] accent-[#243B53] cursor-pointer sm:mt-1 sm:h-5 sm:w-5"
+                  />
+                  <div class="space-y-1">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span class="inline-block rounded-lg bg-[#F3EFE6] px-2 py-0.5 text-[11px] font-bold text-[#243B53]">
+                        ${sub.time}
+                      </span>
+                      <label
+                        for="chk-${key}-${sub.id}"
+                        class="text-sm font-bold text-[#243B53] cursor-pointer ${
+                          checked ? "line-through opacity-75" : ""
+                        }"
+                      >
+                        ${sub.name}
+                      </label>
+                    </div>
+                    <p class="text-xs font-bold text-[#243B53] sm:text-sm">
+                      Tên bài học: <span class="font-normal">${lessonName}</span>
+                    </p>
+                    <p class="text-xs text-[#486581]">
+                      <span class="font-bold text-[#243B53]">Hướng dẫn thực hiện:</span> ${sub.guide}
+                    </p>
+                    <div class="pt-1">
+                      <input
+                        type="text"
+                        aria-label="Sửa tên bài học cho ${sub.name}"
+                        value="${lessonName.replace(/"/g, "&quot;")}"
+                        onchange="updateLessonTitle('${key}', ${y}, ${m}, ${d}, '${sub.id}', this.value)"
+                        placeholder="Nhập tên bài học..."
+                        class="w-full max-w-md rounded-xl border border-[#DCE4EC] bg-[#FAF9F6] px-3 py-1.5 text-xs text-[#243B53] focus:border-[#243B53] focus:outline-none"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-2 self-end sm:self-center">
+                  <span class="rounded-full bg-[#FAF9F6] px-2.5 py-1 text-xs font-bold text-[#243B53] border border-[#DCE4EC]">
+                    ${checked ? "⭐ +1" : "☆ +1"}
+                  </span>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+      }
+    }
+
+    function toggleSubjectDone(key, y, m, d, subjectId, isChecked) {
+      const currentList = new Set(state.completedByDate[key] || []);
+      const hadIt = currentList.has(subjectId);
+
+      if (isChecked && !hadIt) {
+        currentList.add(subjectId);
+        state.stars += 1;
+        updateStarUI(true);
+        showToast("Hoàn thành môn học! Bạn nhận được +1 ⭐");
+      } else if (!isChecked && hadIt) {
+        currentList.delete(subjectId);
+        state.stars = Math.max(0, state.stars - 1);
+        updateStarUI(false);
+        hideToast();
+      }
+
+      state.completedByDate[key] = Array.from(currentList);
+      saveState();
+
+      const nowFinishedDay = isDayCompleted(y, m, d);
+      if (isChecked && nowFinishedDay) {
+        showToast(`Chúc mừng! Đã học hết ngày ${d}/${m + 1}/${y}, ô ngày đã được tô màu 100% trên lịch.`);
+      }
+
+      renderSingleDay(y, m, d);
+    }
+
+
+    function setSelfStudyToday() {
+      const today = new Date();
+      selectedSelfStudyISO = formatDateISO(today);
+      selfStudyCalYear = today.getFullYear();
+      selfStudyCalMonth = today.getMonth();
+      const picker = document.getElementById("selfStudyDatePicker");
+      if (picker) picker.value = selectedSelfStudyISO;
+      renderSelfStudy();
+    }
+
+    function onSelfStudyDateChange(val) {
+      if (!val) return;
+      if (isPastDateISO(val)) {
+        showToast("Không cho phép thêm lượt học vào ngày đã qua.");
+        const picker = document.getElementById("selfStudyDatePicker");
+        if (picker) picker.value = selectedSelfStudyISO || getTodayISO();
+        return;
+      }
+      hideToast();
+      selectedSelfStudyISO = val;
+      const dt = parseDateISO(val);
+      selfStudyCalYear = dt.getFullYear();
+      selfStudyCalMonth = dt.getMonth();
+      renderSelfStudy();
+    }
+
+    function getSelfStudyNoteKey(isoStr, subjectName) {
+      return `${isoStr}::${subjectName}`;
+    }
+
+    function updateSelfStudyNote(subjectName, noteVal) {
+      if (!selectedSelfStudyISO) selectedSelfStudyISO = formatDateISO(new Date());
+      if (!state.selfStudyNotes) state.selfStudyNotes = {};
+      const key = getSelfStudyNoteKey(selectedSelfStudyISO, subjectName);
+      const trimmed = noteVal.trim();
+      if (trimmed) {
+        state.selfStudyNotes[key] = trimmed;
+      } else {
+        delete state.selfStudyNotes[key];
+      }
+      // Đồng bộ ghi chú vào các lượt đã tích của môn này trong ngày đang chọn
+      const logs = state.selfStudyByDate[selectedSelfStudyISO] || [];
+      logs.forEach((entry) => {
+        if (entry.subjectName === subjectName) {
+          entry.note = trimmed;
+        }
+      });
+      saveState();
+      if (activeSelfStudyDetailISO === selectedSelfStudyISO) {
+        renderSelfStudyDayDetail(selectedSelfStudyISO);
+      }
+    }
+
+    function logSelfStudySubject(subjectName) {
+      if (!selectedSelfStudyISO) selectedSelfStudyISO = getTodayISO();
+      if (isPastDateISO(selectedSelfStudyISO)) {
+        showToast("Không cho phép thêm lượt học vào ngày đã qua.");
+        return;
+      }
+      const quotas = getWeeklySubjectQuotas();
+      const targetObj = quotas.find((q) => q.name === subjectName);
+      const inSchedule = targetObj ? targetObj.inSchedule : true;
+      const weeklyTarget = targetObj ? targetObj.weeklyTarget : 1;
+
+      const weekDates = getWeekISODates(selectedSelfStudyISO);
+      let doneInWeekBefore = 0;
+      weekDates.forEach((dIso) => {
+        const list = state.selfStudyByDate[dIso] || [];
+        doneInWeekBefore += list.filter((x) => x.subjectName === subjectName).length;
+      });
+
+      if (!state.selfStudyByDate[selectedSelfStudyISO]) {
+        state.selfStudyByDate[selectedSelfStudyISO] = [];
+      }
+
+      const savedNote = (state.selfStudyNotes && state.selfStudyNotes[getSelfStudyNoteKey(selectedSelfStudyISO, subjectName)]) || "";
+
+      state.selfStudyByDate[selectedSelfStudyISO].push({
+        uid: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        subjectName,
+        note: savedNote
+      });
+
+      const doneInWeekAfter = doneInWeekBefore + 1;
+      const isBonusBear = !inSchedule || doneInWeekAfter > weeklyTarget;
+
+      if (isBonusBear) {
+        updateStarUI(false, true);
+      } else {
+        state.stars += 1;
+        updateStarUI(true, false);
+      }
+
+      showToast(`Đã tích học "${subjectName}" ngày ${selectedSelfStudyISO.split("-").reverse().join("/")}.`);
+      saveState();
+      renderSelfStudy();
+    }
+
+    function removeSelfStudyLog(dateISO, uid) {
+      const list = state.selfStudyByDate[dateISO] || [];
+      const idx = list.findIndex((x) => x.uid === uid);
+      if (idx === -1) return;
+
+      const removedItem = list[idx];
+      const quotas = getWeeklySubjectQuotas();
+      const targetObj = quotas.find((q) => q.name === removedItem.subjectName);
+      const inSchedule = targetObj ? targetObj.inSchedule : true;
+      const weeklyTarget = targetObj ? targetObj.weeklyTarget : 1;
+
+      const weekDates = getWeekISODates(dateISO);
+      let doneInWeekBefore = 0;
+      weekDates.forEach((dIso) => {
+        const l = state.selfStudyByDate[dIso] || [];
+        doneInWeekBefore += l.filter((x) => x.subjectName === removedItem.subjectName).length;
+      });
+
+      list.splice(idx, 1);
+      if (list.length === 0) {
+        delete state.selfStudyByDate[dateISO];
+      }
+
+      if (inSchedule && doneInWeekBefore <= weeklyTarget) {
+        state.stars = Math.max(0, state.stars - 1);
+      }
+
+      saveState();
+      updateStarUI(false, false);
+      hideToast();
+      renderSelfStudy();
+    }
+
+    function changeSelfStudyCalMonth(delta) {
+      selfStudyCalMonth += delta;
+      if (selfStudyCalMonth < 0) {
+        selfStudyCalMonth = 11;
+        selfStudyCalYear -= 1;
+      } else if (selfStudyCalMonth > 11) {
+        selfStudyCalMonth = 0;
+        selfStudyCalYear += 1;
+      }
+      activeSelfStudyDetailISO = null;
+      backToSelfStudyCalMonth();
+    }
+
+    function openSelfStudyDayDetail(isoStr) {
+      activeSelfStudyDetailISO = isoStr;
+      document.getElementById("selfStudyCalView").classList.add("hidden");
+      document.getElementById("selfStudyDayDetailView").classList.remove("hidden");
+      renderSelfStudyDayDetail(isoStr);
+    }
+
+    function backToSelfStudyCalMonth() {
+      activeSelfStudyDetailISO = null;
+      document.getElementById("selfStudyDayDetailView").classList.add("hidden");
+      document.getElementById("selfStudyCalView").classList.remove("hidden");
+      renderSelfStudyCalendar();
+    }
+
+    function useDetailDateForLogging() {
+      if (!activeSelfStudyDetailISO) return;
+      if (isPastDateISO(activeSelfStudyDetailISO)) {
+        showToast("Không cho phép thêm lượt học vào ngày đã qua.");
+        return;
+      }
+      selectedSelfStudyISO = activeSelfStudyDetailISO;
+      const picker = document.getElementById("selfStudyDatePicker");
+      if (picker) picker.value = selectedSelfStudyISO;
+      renderSelfStudy();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderSelfStudyCalendar() {
+      const titleEl = document.getElementById("selfStudyCalMonthTitle");
+      const gridEl = document.getElementById("selfStudyCalDays");
+      if (!titleEl || !gridEl) return;
+
+      titleEl.textContent = `${MONTH_NAMES[selfStudyCalMonth]} / ${selfStudyCalYear}`;
+
+      const firstDayJs = new Date(selfStudyCalYear, selfStudyCalMonth, 1).getDay();
+      const startOffset = firstDayJs === 0 ? 6 : firstDayJs - 1;
+      const daysInMonth = new Date(selfStudyCalYear, selfStudyCalMonth + 1, 0).getDate();
+
+      let html = "";
+      for (let i = 0; i < startOffset; i++) {
+        html += `<div class="min-h-[58px] rounded-xl border border-transparent bg-[#F3EFE6]/35 sm:min-h-[92px] sm:rounded-2xl"></div>`;
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const isoStr = `${selfStudyCalYear}-${String(selfStudyCalMonth + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+        const logs = state.selfStudyByDate[isoStr] || [];
+        const hasLogs = logs.length > 0;
+        const isSelected = isoStr === selectedSelfStudyISO;
+        const isPast = isPastDateISO(isoStr);
+
+        // Nếu là ngày Chủ Nhật (dayOfWeek === 0), kiểm tra xem tuần này có đủ điều kiện nhận Hộp quà bí mật không
+        const dt = parseDateISO(isoStr);
+        const isSunday = dt.getDay() === 0;
+        let sundayGiftInfo = null;
+        if (isSunday) {
+          const check = checkWeekSecretGiftEligibility(isoStr);
+          if (check.eligible) {
+            const savedGift = state.secretGiftsByWeek && state.secretGiftsByWeek[check.mondayISO];
+            sundayGiftInfo = {
+              mondayISO: check.mondayISO,
+              sundayISO: check.sundayISO,
+              opened: Boolean(savedGift && savedGift.opened),
+              emoji: savedGift && savedGift.opened ? savedGift.emoji : "🎁"
+            };
+          }
+        }
+
+        const previewNames = Array.from(new Set(logs.map((x) => x.subjectName))).join(", ");
+
+        html += `
+          <div
+            onclick="openSelfStudyDayDetail('${isoStr}')"
+            role="button"
+            tabindex="0"
+            onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openSelfStudyDayDetail('${isoStr}');}"
+            class="relative flex min-h-[58px] flex-col justify-between rounded-xl border p-1.5 text-left transition hover:border-[#243B53] hover:bg-[#E3F2ED]/60 cursor-pointer sm:min-h-[92px] sm:rounded-2xl sm:p-2.5 ${
+              sundayGiftInfo
+                ? "border-2 border-[#15803D] bg-[#E3F2ED]/80"
+                : hasLogs
+                ? "border-[#B8D8CC] bg-[#E3F2ED]/65"
+                : isSelected
+                ? "border-[#243B53] bg-[#FAF9F6]"
+                : isPast
+                ? "border-[#E2DACB] bg-[#F3EFE6]/55 opacity-80"
+                : "border-[#DCE4EC] bg-[#FAF9F6]"
+            }"
+          >
+            <div class="flex w-full flex-col items-start justify-between gap-0.5 sm:flex-row sm:items-center sm:gap-1">
+              <span class="text-xs font-bold leading-none text-[#243B53] sm:text-sm">${day}</span>
+              ${
+                hasLogs
+                  ? `<span class="rounded-full bg-[#243B53] px-1.5 py-0.5 text-[9px] font-bold leading-none text-[#FAF9F6] sm:text-[10px]">${logs.length}<span class="hidden sm:inline"> môn</span></span>`
+                  : ``
+              }
+            </div>
+            ${
+              sundayGiftInfo
+                ? `<button
+                     type="button"
+                     onclick="event.stopPropagation(); openSecretGiftModal('${sundayGiftInfo.mondayISO}', '${sundayGiftInfo.sundayISO}')"
+                     title="${sundayGiftInfo.opened ? "Xem lại quà bí mật đã mở" : "Bấm để mở hộp quà bí mật cuối tuần!"}"
+                     class="my-0.5 mx-auto flex items-center gap-0.5 rounded-lg border border-[#8FCBB6] bg-[#FAF9F6] px-1.5 py-0.5 text-sm leading-none shadow-2xs transition hover:scale-105 cursor-pointer sm:gap-1 sm:rounded-xl sm:px-2 sm:py-1 sm:text-lg"
+                   >
+                     <span>${sundayGiftInfo.emoji}</span>
+                     <span class="hidden text-[10px] font-bold text-[#15803D] sm:inline">${sundayGiftInfo.opened ? "Đã mở" : "Mở quà"}</span>
+                   </button>`
+                : ``
+            }
+            <p class="mt-1 hidden line-clamp-2 text-[10px] leading-tight text-[#486581] sm:block sm:text-[11px]">
+              ${hasLogs ? previewNames : isPast ? "Ngày đã qua" : "Trống"}
+            </p>
+          </div>
+        `;
+      }
+
+      gridEl.innerHTML = html;
+    }
+
+    function renderSelfStudyDayDetail(isoStr) {
+      const headerEl = document.getElementById("selfStudyDayDetailHeader");
+      const listEl = document.getElementById("selfStudyDayDetailList");
+      const logs = state.selfStudyByDate[isoStr] || [];
+
+      if (headerEl) {
+        headerEl.innerHTML = `
+          <h4 class="text-base font-bold text-[#243B53] sm:text-lg">${formatVietnameseDate(isoStr)}</h4>
+          <p class="text-xs text-[#486581]">Tổng số lượt đã tự học: <strong>${logs.length}</strong></p>
+        `;
+      }
+
+      if (listEl) {
+        if (logs.length === 0) {
+          listEl.innerHTML = `
+            <div class="rounded-2xl border border-dashed border-[#DCE4EC] bg-[#F3EFE6]/45 p-4 text-center text-xs text-[#486581]">
+              Ngày này chưa có môn tự học nào được lưu.
+            </div>
+          `;
+        } else {
+          listEl.innerHTML = logs
+            .map(
+              (entry, idx) => `
+              <div class="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#DCE4EC] bg-[#F3EFE6]/55 px-4 py-3 text-xs sm:text-sm">
+                <div>
+                  <span class="font-bold text-[#243B53]">${idx + 1}. ${entry.subjectName}</span>
+                  ${entry.note ? `<span class="ml-2 text-[#486581]">— ${entry.note}</span>` : ""}
+                </div>
+                <button
+                  type="button"
+                  onclick="removeSelfStudyLog('${isoStr}', '${entry.uid}')"
+                  class="rounded-xl border border-[#DCE4EC] bg-[#FAF9F6] px-2.5 py-1 text-xs font-bold text-[#486581] hover:bg-[#E3F2ED] hover:text-[#243B53] cursor-pointer"
+                >
+                  Xóa
+                </button>
+              </div>
+            `
+            )
+            .join("");
+        }
+      }
+    }
+
+    function renderSelfStudy() {
+      const todayISO = getTodayISO();
+      if (!selectedSelfStudyISO || isPastDateISO(selectedSelfStudyISO)) {
+        selectedSelfStudyISO = todayISO;
+      }
+      const picker = document.getElementById("selfStudyDatePicker");
+      if (picker) {
+        picker.min = todayISO;
+        if (picker.value !== selectedSelfStudyISO) {
+          picker.value = selectedSelfStudyISO;
+        }
+      }
+
+      const weekDates = getWeekISODates(selectedSelfStudyISO);
+      const monLabel = weekDates[0].split("-").reverse().slice(0, 2).join("/");
+      const sunLabel = weekDates[6].split("-").reverse().slice(0, 2).join("/");
+
+      const weekRangeEl = document.getElementById("selfStudyWeekRangeTitle");
+      if (weekRangeEl) {
+        weekRangeEl.textContent = `Tuần này (${monLabel} - ${sunLabel})`;
+      }
+
+      const quotas = getWeeklySubjectQuotas();
+      const todayLogs = state.selfStudyByDate[selectedSelfStudyISO] || [];
+
+      const weekCounts = {};
+      weekDates.forEach((dIso) => {
+        (state.selfStudyByDate[dIso] || []).forEach((entry) => {
+          weekCounts[entry.subjectName] = (weekCounts[entry.subjectName] || 0) + 1;
+        });
+      });
+
+      const gridEl = document.getElementById("selfStudySubjectGrid");
+      if (gridEl) {
+        gridEl.innerHTML = quotas
+          .map((q) => {
+            const doneWeek = weekCounts[q.name] || 0;
+            const todayCount = todayLogs.filter((x) => x.subjectName === q.name).length;
+
+            let counterHtml = "";
+            if (q.inSchedule) {
+              const delta = doneWeek - q.weeklyTarget;
+              if (delta < 0) {
+                counterHtml = `<span class="ml-1.5 text-xs sm:text-sm text-[#C81E1E] font-extrabold">(${delta})</span>`;
+              } else if (delta === 0) {
+                counterHtml = `<span class="ml-1.5 text-xs sm:text-sm text-[#15803D] font-extrabold">(0)</span>`;
+              } else {
+                counterHtml = `<span class="ml-1.5 text-xs sm:text-sm rainbow-over-target">(+${delta})</span>`;
+              }
+            } else {
+              if (doneWeek > 0) {
+                counterHtml = `<span class="ml-1.5 text-xs sm:text-sm rainbow-over-target">(+${doneWeek})</span>`;
+              }
+            }
+
+            const noteKey = getSelfStudyNoteKey(selectedSelfStudyISO, q.name);
+            const currentNote = (state.selfStudyNotes && state.selfStudyNotes[noteKey]) || (todayLogs.find((x) => x.subjectName === q.name && x.note)?.note) || "";
+            const escapedSubj = q.name.replace(/'/g, "\'");
+
+            return `
+              <div class="flex flex-col gap-1.5 rounded-xl border px-3 py-2.5 transition ${
+                todayCount > 0
+                  ? "border-[#B8D8CC] bg-[#E3F2ED]/60"
+                  : "border-[#DCE4EC] bg-[#FAF9F6]"
+              }">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="min-w-0 flex-1">
+                    <span class="text-xs font-bold text-[#243B53] sm:text-sm">
+                      ${q.name}${counterHtml}
+                    </span>
+                  </div>
+
+                  <div class="flex shrink-0 items-center gap-1.5">
+                    ${
+                      todayCount > 0
+                        ? `<span class="rounded-full bg-[#243B53]/10 px-1.5 py-0.5 text-[10px] font-bold text-[#243B53]" title="Số lượt đã học trong ngày đang chọn">x${todayCount}</span>`
+                        : ""
+                    }
+                    <button
+                      type="button"
+                      onclick="logSelfStudySubject('${escapedSubj}')"
+                      title="Tích đã học 1 lượt"
+                      class="inline-flex h-9 w-10 items-center justify-center rounded-xl border border-[#243B53] bg-[#FAF9F6] px-2.5 text-sm font-bold text-[#243B53] transition hover:bg-[#243B53] hover:text-[#FAF9F6] cursor-pointer sm:h-7 sm:w-auto sm:rounded-lg sm:px-2 sm:text-[11px]"
+                    >
+                      ✓
+                    </button>
+                  </div>
+                </div>
+                <input
+                  type="text"
+                  value="${currentNote.replace(/"/g, "&quot;")}"
+                  onchange="updateSelfStudyNote('${escapedSubj}', this.value)"
+                  placeholder="Ghi chú bài học ngày ${selectedSelfStudyISO.split("-").reverse().slice(0, 2).join("/")}..."
+                  aria-label="Ghi chú bài học cho ${q.name}"
+                  class="w-full rounded-lg border border-[#DCE4EC] bg-[#FAF9F6]/90 px-2.5 py-1 text-[11px] text-[#243B53] placeholder-[#486581]/70 focus:border-[#243B53] focus:outline-none"
+                />
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      if (activeSelfStudyDetailISO) {
+        renderSelfStudyDayDetail(activeSelfStudyDetailISO);
+      } else {
+        renderSelfStudyCalendar();
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      loadState();
+      switchMainSection("schedule");
+      renderCalendar();
+    });
+  </script>
+</body>
+</html>
